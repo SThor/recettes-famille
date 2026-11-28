@@ -657,3 +657,52 @@ button.timer.watch.running { background: var(--warn); }
 .specimen .cards { grid-template-columns: 1fr; }
 .specimen .course h2 { margin-top: 0; }
 .tag-demande { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+
+/* Fiche imprimée (Impression et éditions, 2026-11-28) : A4, marges égales ; en haut titre, personnes, temps
+   et photo à droite (≈ 7,5 cm) ; dessous ingrédients (≈ 30 %) et étapes ; pied : catégorie et édition.
+   Seulement à l'impression : l'écran ne change pas. body.page-recipe passe devant les règles des thèmes. */
+.print-foot { display: none; }
+@page { size: A4; margin: 11mm; }
+@media print {
+  html, body { background: #fff !important; }
+  body { font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .site-header, .site-footer, .side, .back, .servings button, .ingredients input,
+  .tags, .related, .originals, .timer-tray, .step-photo { display: none !important; }
+  body.page-recipe main { padding: 0; max-width: none; }
+  body.page-recipe .recipe-layout { display: block; }
+  body.page-recipe .recipe-center { margin: 0; }
+  body.page-recipe .recipe {
+    max-width: none; margin: 0; display: grid; column-gap: 7mm;
+    grid-template-columns: 30% 1fr 75mm;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "bande bande bande" "titre titre photo" "desc desc photo" "faits faits photo" "ingr etapes etapes";
+  }
+  body.page-recipe .recipe::before { grid-area: bande; margin: 0 0 4mm; }
+  body.page-recipe .hero { grid-area: photo; width: 100%; margin: 0; align-self: start; border-radius: var(--radius); }
+  body.page-recipe .recipe > h1 {
+    grid-area: titre; margin: 0 0 2mm; padding: 0; text-align: left; font-size: 22pt; line-height: 1.15;
+    background: none; border: 0; box-shadow: none;
+  }
+  body.page-recipe .description { grid-area: desc; margin: 0 0 3mm; }
+  body.page-recipe .facts { grid-area: faits; align-self: start; display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0; }
+  body.page-recipe .facts div { background: none; border: 0; padding: 0; }
+  /* « Recette de » et « Transmise par » ensemble, sur une ligne à part après les temps */
+  body.page-recipe .facts::before { content: ""; flex-basis: 100%; height: 0; order: 1; }
+  body.page-recipe .facts > .fact-personne { order: 1; }
+  body.page-recipe .facts dt { font-size: 7.5pt; }
+  body.page-recipe .facts dd { font-size: 10pt; }
+  body.page-recipe .ingredients { grid-area: ingr; margin-top: 6mm; }
+  body.page-recipe .steps { grid-area: etapes; margin-top: 6mm; }
+  body.page-recipe .ingredients h2, body.page-recipe .steps h2 { font-size: 14pt; margin: 0 0 2mm; }
+  body.page-recipe .ingredients .section-head { margin: 0 0 2mm; align-items: baseline; }
+  body.page-recipe .ingredients .section-head h2 { margin: 0; }
+  body.page-recipe .ingredients ul { background: none; border: 0; box-shadow: none; }
+  body.page-recipe .ingredients label { padding: 1mm 0; gap: 2mm; }
+  body.page-recipe .step { margin: 0 0 3mm; break-inside: avoid; }
+  body.page-recipe .note { break-inside: avoid; transform: none; box-shadow: none; }
+  body.page-recipe a { color: inherit; text-decoration: none; }
+  body.page-recipe .print-foot {
+    display: flex; justify-content: space-between; position: fixed; left: 0; right: 0; bottom: 0;
+    font-size: 8pt; color: var(--muted); border-top: .5pt solid var(--border); padding-top: 1.5mm; background: #fff;
+  }
+}

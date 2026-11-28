@@ -1,4 +1,6 @@
-const { slugify, peopleOf, normValue, cuisineName } = require('./recipes');
+const { slugify, peopleOf, normValue, cuisineName, COURSES } = require('./recipes');
+// Pied des fiches imprimées (Impression et éditions) : à changer à chaque édition du livre.
+const EDITION = 'v1 · édition Noël 2026';
 const { toSecondsRange, formatMinutes } = require('./durations');
 const { icon } = require('./icons');
 const { REVIEW_STATES, reviewStateOf } = require('./revue');
@@ -344,7 +346,7 @@ function recipeArticle(r, { back = true, originals = true, tagInfo = () => null 
   <h1>${esc(r.title)}</h1>
   ${m.description ? `<p class="description">${esc(m.description)}</p>` : ''}
   ${r.tags.length ? `<p class="tags">${icon('tag', 16)}${r.tags.map(t => `<a class="tag" href="/etiquette/${encodeURIComponent(t)}"${tagInfo(t)?.definition ? ` title="${esc(tagInfo(t).definition)}"` : ''}>${esc(t)}</a>`).join('')}</p>` : ''}
-  ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+  ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div${k === 'Recette de' || k === 'Transmise par' ? ' class="fact-personne"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
   ${relatedHtml(r.related)}
 
   <section class="ingredients">
@@ -374,6 +376,7 @@ function recipeArticle(r, { back = true, originals = true, tagInfo = () => null 
     <summary>Voir la fiche d'origine</summary>
     ${r.originals.map(o => `<a href="/photos/${enc(o)}"><img src="/photos/${enc(o)}" alt="Fiche d'origine" loading="lazy"></a>`).join('')}
   </details>` : ''}
+  <footer class="print-foot"><span>${esc(COURSES.find(([k]) => k === r.course)?.[1] || '')}</span><span>${EDITION}</span></footer>
 </article>`;
 }
 
@@ -576,4 +579,4 @@ function notFound({ theme, account }) {
   return layout({ title: 'Introuvable', theme, account, body: `<section class="form-page center"><h1>Recette introuvable</h1><p><a href="/">Retour aux recettes</a></p></section>` });
 }
 
-module.exports = { THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, tagPage, proposeForm, thanks, login, essais, notFound };
+module.exports = { EDITION, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, tagPage, proposeForm, thanks, login, essais, notFound };
