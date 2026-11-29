@@ -662,6 +662,7 @@ button.timer.watch.running { background: var(--warn); }
    et photo à droite (≈ 7,5 cm) ; dessous ingrédients (≈ 30 %) et étapes ; pied : catégorie et édition.
    Seulement à l'impression : l'écran ne change pas. body.page-recipe passe devant les règles des thèmes. */
 .print-foot { display: none; }
+.print-verso { display: none; }
 @page { size: A4; margin: 11mm; }
 @media print {
   html, body { background: #fff !important; }
@@ -670,9 +671,9 @@ button.timer.watch.running { background: var(--warn); }
   .tags, .related, .originals, .timer-tray, .step-photo { display: none !important; }
   body.page-recipe main { padding: 0; max-width: none; }
   body.page-recipe .recipe-layout { display: block; }
-  body.page-recipe .recipe-center { margin: 0; }
+  body.page-recipe .recipe-center { margin: 0; position: relative; min-height: 274mm; }
   body.page-recipe .recipe {
-    max-width: none; margin: 0; display: grid; column-gap: 7mm;
+    max-width: none; margin: 0; display: grid; column-gap: 7mm; position: static;
     grid-template-columns: 30% 1fr 75mm;
     grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas: "bande bande bande" "titre titre photo" "desc desc photo" "faits faits photo" "ingr etapes etapes";
@@ -701,8 +702,16 @@ button.timer.watch.running { background: var(--warn); }
   body.page-recipe .step { margin: 0 0 3mm; break-inside: avoid; }
   body.page-recipe .note { break-inside: avoid; transform: none; box-shadow: none; }
   body.page-recipe a { color: inherit; text-decoration: none; }
+  /* Verso (dos de la fiche dans la pochette) : les images d'origine, centrées, sur une seule page */
+  body.page-recipe .print-verso {
+    display: grid; break-before: page; height: 273mm; gap: 5mm; overflow: hidden;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  body.page-recipe .print-verso:not([data-n="1"]) { grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  body.page-recipe .print-verso img { width: 100%; height: 100%; object-fit: contain; margin: 0; }
+  body.page-recipe .print-verso img:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   body.page-recipe .print-foot {
-    display: flex; justify-content: space-between; position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; justify-content: space-between; position: absolute; left: 0; right: 0; bottom: 0;
     font-size: 9pt; color: var(--muted); border-top: .5pt solid var(--border); padding-top: 1.5mm; background: #fff;
   }
   body.page-recipe .ing-note, body.page-recipe .amounts, body.page-recipe .cookware { font-size: max(9pt, .9em); }

@@ -304,6 +304,17 @@ function relatedHtml(related) {
 const asText = v => (Array.isArray(v) ? v.join(', ') : typeof v === 'object' && v ? v.name || '' : String(v));
 
 // tagInfo(nom) → { definition, family } du glossaire (info-bulle des étiquettes), ou null.
+// Source : « Nom (https://…) » → lien sur le nom, URL non affichée (inutile sur la fiche imprimée).
+function sourceHtml(source) {
+  return (Array.isArray(source) ? source : [source]).map(v => {
+    const t = asText(v);
+    const m = /^(.*?)\s*\((https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)\)(.*)$/.exec(t) || /^(.*?)\s*(https?:\/\/\S+)(.*)$/.exec(t);
+    if (!m) return esc(t);
+    const nom = m[1].trim() || m[2].replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0];
+    return `<a href="${esc(m[2])}" target="_blank" rel="noopener noreferrer">${esc(nom)}</a>${esc(m[3])}`;
+  }).join(', ');
+}
+
 function recipeArticle(r, { back = true, originals = true, tagInfo = () => null } = {}) {
   const m = r.meta;
   const servings = Number(m.servings) || null;
@@ -324,6 +335,7 @@ function recipeArticle(r, { back = true, originals = true, tagInfo = () => null 
     // Régimes, cuisines et personnes mènent à l'accueil filtré sur cette valeur (cuisine : sans sa précision).
     const param = { 'Régime': 'regime', 'Cuisine': 'cuisine', 'Recette de': 'personne', 'Transmise par': 'personne' }[k];
     const value = k === 'Cuisine' ? cuisineName : d => d;
+    if (k === 'Source') return [k, sourceHtml(v)];
     return [k, param
       ? (Array.isArray(v) ? v : [v]).map(d => `<a href="/?${param}=${encodeURIComponent(value(d))}">${esc(d)}</a>`).join(', ')
       : esc(asText(v))];
@@ -476,6 +488,7 @@ function recipe({ r, theme, account = null, merci = '', error = '', tagInfo }) {
   ${left}
   <div class="recipe-center">${recipeArticle(r, { originals: false, tagInfo })}</div>
   ${right}
+  ${r.originals.length ? `<section class="print-verso" data-n="${r.originals.length}" aria-hidden="true">${r.originals.map(o => `<img src="/photos/${enc(o)}" alt="" fetchpriority="low">`).join('')}</section>` : ''}
 </div>`;
   return layout({ title: r.title, theme, account, body, bodyClass: 'page-recipe' });
 }
@@ -580,4 +593,4 @@ function notFound({ theme, account }) {
   return layout({ title: 'Introuvable', theme, account, body: `<section class="form-page center"><h1>Recette introuvable</h1><p><a href="/">Retour aux recettes</a></p></section>` });
 }
 
-module.exports = { EDITION, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, tagPage, proposeForm, thanks, login, essais, notFound };
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, tagPage, proposeForm, thanks, login, essais, notFound };

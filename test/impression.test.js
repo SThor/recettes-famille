@@ -81,3 +81,31 @@ test('le script d\'impression est chargé sur la page', async () => {
     assert.match(await (await t.req('/recette/pounty', { headers: { cookie } })).text(), /src="\/static\/impression\.js\?v=/);
   } finally { await t.close(); }
 });
+
+// Verso : les images d'origine, centrées, sur une seule page après la fiche.
+
+test('verso : toutes les images d\'origine sur une seule page, hors de la fiche ; rien sans image', async () => {
+  const t = await startApp();
+  try {
+    const cookie = (await t.req(`/entrer?cle=${FAMILY}`)).headers.get('set-cookie').split(';')[0];
+    const ecrire = (nom, original) => fs.writeFileSync(path.join(t.recipesDir, `${nom}.cook`), `---\ntitle: ${nom}\noriginal: ${original}\n---\n\nCuire.\n`);
+    ecrire('Deux', '[Originaux/a b.jpg, Originaux/c.jpg]');
+    ecrire('Aucune', '[]');
+    const get = async u => (await t.req(u, { headers: { cookie } })).text();
+    const html = await get('/recette/deux');
+    const verso = /<section class="print-verso" data-n="2"[^>]*>([\s\S]*?)<\/section>/.exec(html);
+    assert.ok(verso, 'section verso');
+    assert.ok(html.indexOf('</article>') < verso.index, 'après la fiche');
+    assert.equal((verso[1].match(/<img /g) || []).length, 2);
+    assert.match(verso[1], /src="\/photos\/Originaux\/a%20b\.jpg"/);
+    assert.doesNotMatch(verso[1], /loading="lazy"/); // cachée à l'écran : en lazy, elle manquerait à l'impression
+    assert.doesNotMatch(await get('/recette/aucune'), /print-verso/);
+  } finally { await t.close(); }
+});
+
+test('verso : caché à l\'écran, page à part à l\'impression ; pied de page au recto seulement', () => {
+  assert.match(css.slice(0, css.indexOf('@media print')), /\.print-verso\s*\{\s*display:\s*none;?\s*\}/);
+  assert.match(print, /\.print-verso\s*\{[^}]*display:\s*grid[^}]*break-before:\s*page/);
+  assert.match(print, /\.print-verso img\s*\{[^}]*object-fit:\s*contain/);
+  assert.doesNotMatch(print, /position:\s*fixed/); // « fixed » se répète sur chaque page
+});
