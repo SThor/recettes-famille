@@ -20,10 +20,10 @@
   --c-tag: #86600f; --c-tag-soft: #f3e5c0;
   --c-review: #77503a; --c-review-soft: #efe2d4;
   /* Tissu de la couverture du livre (art génératif, apps/generative-of/vichy) : toile rouge,
-     blanc et noir, 391 fils ; vichy-tissu.svg est généré par src/tissu.js. Un fil = 2 px partout,
+     blanc et noir, 392 fils ; vichy-tissu.svg est généré par src/tissu.js. Un fil = 2 px partout,
      décalé pour que les bandes blanches tombent dans les petits bandeaux. */
-  --gingham: url(vichy-tissu.svg) -36px -36px / 782px 782px, #fff;
-  --gingham-small: url(vichy-tissu.svg) -36px -36px / 782px 782px, #fff;
+  --gingham: url(vichy-tissu.svg) -36px -36px / 784px 784px, #fff;
+  --gingham-small: url(vichy-tissu.svg) -36px -36px / 784px 784px, #fff;
 }
 /* Léger grain de papier */
 .theme-vichy {
@@ -98,7 +98,7 @@
   /* Le tissu en grand, voilé de crème pour que le titre reste lisible */
   background:
     linear-gradient(rgb(255 250 243 / .72), rgb(255 250 243 / .72)),
-    url(vichy-tissu.svg) -36px -36px / 782px 782px, #fffaf3;
+    url(vichy-tissu.svg) -36px -36px / 784px 784px, #fffaf3;
   border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
 }
 .theme-vichy .intro h1, .theme-vichy .intro p {

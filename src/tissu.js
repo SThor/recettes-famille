@@ -9,7 +9,8 @@
 const motif = {
   colors: { R: '#D91B18', W: '#FFFFFF', K: '#000000' },
   blocks: { band: 'K1 W9 K1 R9', group: 'R20 band*5 R10' },
-  sequence: 'K1 group*3',
+  // R1 final, comme sur la couverture : nombre pair de fils (raccord de la toile)
+  sequence: 'K1 group*3 R1',
   // Rendu du shader (weave.frag) : on garde l'ombrage et la lumière ; pas le déplacement des fils,
   // qui casserait le raccord des carreaux.
   shading: { across: 0.1, along: 0.4 },
