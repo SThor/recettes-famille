@@ -56,3 +56,28 @@ test('à l\'impression, les personnes passent ensemble sur une ligne à part', (
   assert.match(print, /\.facts > \.fact-personne\s*\{\s*order:\s*1;?\s*\}/);
   assert.match(print, /\.ingredients \.section-head\s*\{\s*margin:\s*0/);
 });
+
+// Tenir sur une page : au moment d'imprimer, public/impression.js resserre la fiche par paliers.
+const { choisirPalier, PALIERS } = require('../public/impression');
+
+test('paliers : le premier qui tient ; sinon le plus serré, signalé comme débordant', () => {
+  const hauteurs = [1500, 1200, 1000, 900];
+  assert.deepEqual(choisirPalier(n => hauteurs[n], 1600, 3), { palier: 0, deborde: false });
+  assert.deepEqual(choisirPalier(n => hauteurs[n], 1010, 3), { palier: 2, deborde: false });
+  assert.deepEqual(choisirPalier(n => hauteurs[n], 800, 3), { palier: 3, deborde: true });
+});
+
+test('paliers : chacun a ses règles d\'impression, texte jamais sous 9 pt', () => {
+  for (let n = 1; n <= PALIERS; n++) assert.ok(print.includes(`.dense-${n}`), `dense-${n}`);
+  for (const [, t] of print.matchAll(/font-size:\s*([\d.]+)pt/g)) assert.ok(Number(t) >= 9, `${t}pt`);
+  // Fiche de plusieurs pages : le pied suit le texte au lieu de passer par-dessus.
+  assert.match(print, /\.fiche-longue \.print-foot\s*\{\s*position:\s*static/);
+});
+
+test('le script d\'impression est chargé sur la page', async () => {
+  const t = await startApp();
+  try {
+    const cookie = (await t.req(`/entrer?cle=${FAMILY}`)).headers.get('set-cookie').split(';')[0];
+    assert.match(await (await t.req('/recette/pounty', { headers: { cookie } })).text(), /src="\/static\/impression\.js\?v=/);
+  } finally { await t.close(); }
+});

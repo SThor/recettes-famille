@@ -56,7 +56,8 @@ ${body}
 </footer>
 ${scripts ? `<script src="/static/timer-state.js?v=${ASSET_V}" defer></script>
 <script src="/static/quantites.js?v=${ASSET_V}" defer></script>
-<script src="/static/app.js?v=${ASSET_V}" defer></script>` : ''}
+<script src="/static/app.js?v=${ASSET_V}" defer></script>
+<script src="/static/impression.js?v=${ASSET_V}" defer></script>` : ''}
 </body>
 </html>`;
 }

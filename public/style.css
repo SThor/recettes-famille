@@ -689,7 +689,7 @@ button.timer.watch.running { background: var(--warn); }
   /* « Recette de » et « Transmise par » ensemble, sur une ligne à part après les temps */
   body.page-recipe .facts::before { content: ""; flex-basis: 100%; height: 0; order: 1; }
   body.page-recipe .facts > .fact-personne { order: 1; }
-  body.page-recipe .facts dt { font-size: 7.5pt; }
+  body.page-recipe .facts dt { font-size: 9pt; }
   body.page-recipe .facts dd { font-size: 10pt; }
   body.page-recipe .ingredients { grid-area: ingr; margin-top: 6mm; }
   body.page-recipe .steps { grid-area: etapes; margin-top: 6mm; }
@@ -703,6 +703,25 @@ button.timer.watch.running { background: var(--warn); }
   body.page-recipe a { color: inherit; text-decoration: none; }
   body.page-recipe .print-foot {
     display: flex; justify-content: space-between; position: fixed; left: 0; right: 0; bottom: 0;
-    font-size: 8pt; color: var(--muted); border-top: .5pt solid var(--border); padding-top: 1.5mm; background: #fff;
+    font-size: 9pt; color: var(--muted); border-top: .5pt solid var(--border); padding-top: 1.5mm; background: #fff;
   }
+  body.page-recipe .ing-note, body.page-recipe .amounts, body.page-recipe .cookware { font-size: max(9pt, .9em); }
+  /* Paliers de resserrement, cumulés (public/impression.js) : espacements et photo d'abord, puis le texte */
+  body.page-recipe .recipe.dense-1 { grid-template-columns: 30% 1fr 62mm; column-gap: 5mm; }
+  body.page-recipe .recipe.dense-1 :is(.ingredients, .steps) { margin-top: 3mm; }
+  body.page-recipe .recipe.dense-1 .step { margin: 0 0 1.5mm; }
+  body.page-recipe .recipe.dense-1 .step-section { margin: 2.5mm 0 1.5mm; }
+  body.page-recipe .recipe.dense-1 .note { margin: 2mm 0; padding: 1.5mm 3mm; font-size: 12pt; line-height: 1.3; }
+  body.page-recipe .recipe.dense-1 .timer { padding: 0; background: none; border: 0; }
+  body.page-recipe .recipe.dense-2 { grid-template-columns: 30% 1fr 50mm; line-height: 1.35; }
+  body.page-recipe .recipe.dense-2 .ingredients label { padding: .5mm 0; }
+  body.page-recipe .recipe.dense-2 .facts { gap: 1mm 5mm; }
+  body.page-recipe .recipe.dense-3 { grid-template-columns: 30% 1fr 42mm; font-size: 9.75pt; line-height: 1.3; }
+  body.page-recipe .recipe.dense-3 > h1 { font-size: 18pt; }
+  body.page-recipe .recipe.dense-3 .note { font-size: 11pt; }
+  body.page-recipe .recipe.dense-4 { grid-template-columns: 30% 1fr 36mm; font-size: 9pt; line-height: 1.25; }
+  body.page-recipe .recipe.dense-4 .step { margin: 0 0 1mm; }
+  body.page-recipe .recipe.dense-4 .note { font-size: 10pt; }
+  /* Ne tient toujours pas : plusieurs pages, le pied suit le texte au lieu de le recouvrir */
+  body.page-recipe .recipe.fiche-longue .print-foot { position: static; grid-column: 1 / -1; margin-top: 4mm; }
 }
