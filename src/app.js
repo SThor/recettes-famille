@@ -152,6 +152,15 @@ function createApp({
     const missing = store.tags().filter(x => !store.tagInfo(x.name));
     res.send(views.glossaryPage({ theme: req.theme, account: req.account, families, missing }));
   });
+  // Galerie des stickers, avec le nombre de recettes de chaque personne (source ou transmission).
+  app.get('/stickers', (req, res) => {
+    const people = new Map();
+    for (const r of store.all()) for (const name of peopleOf(r)) {
+      const p = people.get(normValue(name)) || people.set(normValue(name), { name, count: 0 }).get(normValue(name));
+      p.count++;
+    }
+    res.send(views.stickersPage({ theme: req.theme, account: req.account, people: [...people.values()].sort((x, y) => y.count - x.count) }));
+  });
   app.get('/etiquette/:name', (req, res) => {
     const wanted = req.params.name.trim();
     const info = store.tagInfo(wanted);

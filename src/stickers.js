@@ -70,8 +70,14 @@ function createStickers({ dossier = path.join(__dirname, '..', 'public', 'person
     const tetes = sources.length ? sources : passeurs;
     return tetes.length > 0 && tetes.every(n => dessin(n));
   };
+  // Prénoms (slugs) des dessins du dossier, sans le dessin provisoire.
+  const dessins = () => {
+    try { return [...new Set(fs.readdirSync(dossier).filter(f => /\.(svg|png)$/.test(f) && !f.startsWith('_')).map(f => f.replace(/\.\w+$/, '')))].sort(); }
+    catch { return []; }
+  };
   return {
     dessin,
+    dessins,
     complet,
     html(meta) {
       const { sources, passeurs } = roles(meta);

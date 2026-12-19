@@ -673,6 +673,12 @@ button.timer.watch.running { background: var(--warn); }
 .stickers-photo .stickers { position: absolute; right: 4px; bottom: 10px; justify-content: flex-end; }
 .stickers-photo .sticker-role { fill: #fff; paint-order: stroke; stroke: rgb(40 25 15 / .7); stroke-width: 4px; stroke-linejoin: round; }
 .recipe > .stickers-ecran { float: right; margin: 0 0 4px 8px; }
+/* Galerie des stickers */
+.sticker-fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin: 16px 0; }
+.sticker-fiche { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.sticker-fiche .sticker { width: 160px; height: 160px; }
+.sticker-fiche.sans-recette figcaption { color: var(--muted); }
+.sticker-fiche figcaption .count { display: block; font-size: .85em; color: var(--muted); }
 .recipe > .stickers-ecran ~ :is(.facts, .related, .ingredients) { clear: both; }
 /* Copie pour l'impression : cachée sans display: none, pour que les dessins soient chargés au moment d'imprimer */
 .stickers-impression { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

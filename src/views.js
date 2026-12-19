@@ -1,5 +1,5 @@
 const { slugify, peopleOf, normValue, cuisineName, COURSES } = require('./recipes');
-const { createStickers } = require('./stickers');
+const { createStickers, stickerSvg } = require('./stickers');
 // Pied des fiches imprimées (Impression et éditions) : à changer à chaque édition du livre.
 const EDITION = 'v1 · édition Noël 2026';
 const { toSecondsRange, formatMinutes } = require('./durations');
@@ -569,6 +569,30 @@ const tagHref = name => `/etiquette/${encodeURIComponent(name)}`;
 // Page « Étiquettes » : le glossaire (Recettes/Étiquettes.md) par famille, avec définitions et nombre
 // de recettes, puis les étiquettes utilisées mais pas encore définies.
 // families : [{ family, tags: [{ name, definition, count }] }] (null sans glossaire) ; missing : [{ name, count }]
+// Galerie des stickers : chaque dessin de public/personnes/ en sticker, avec le nombre de recettes de la personne ;
+// puis les personnes des recettes qui n'ont pas encore de dessin.
+function stickersPage({ theme, account, people }) {
+  const parSlug = new Map(people.map(p => [slugify(p.name), p]));
+  const nomDuFichier = s => s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
+  const fiches = stickersSite.dessins().map(s => {
+    const p = parSlug.get(s);
+    const nom = p ? p.name : nomDuFichier(s);
+    return `<figure class="sticker-fiche${p ? '' : ' sans-recette'}" data-dessin="${esc(s)}">
+    <div class="stickers">${stickerSvg({ dedans: nom, dessin: stickersSite.dessin(s) })}</div>
+    <figcaption>${esc(nom)} <span class="count">${p ? nbRecettes(p.count) : 'aucune recette'}</span></figcaption></figure>`;
+  }).join('\n');
+  const manquants = people.filter(p => !stickersSite.dessin(p.name));
+  const body = `<section class="stickers-galerie">
+  <a class="back" href="/">← Toutes les recettes</a>
+  <h1>Stickers</h1>
+  <p class="muted">Un sticker par dessin de <code>public/personnes/</code>, tel qu'il sort sur la fiche imprimée.</p>
+  <div class="sticker-fiches">${fiches}</div>
+  ${manquants.length ? `<section class="sans-dessin"><h2>Sans dessin</h2>
+  <ul>${manquants.map(p => `<li>${esc(p.name)} <span class="count">${nbRecettes(p.count)}</span></li>`).join('')}</ul></section>` : ''}
+</section>`;
+  return layout({ title: 'Stickers', theme, account, body, bodyClass: 'page-stickers' });
+}
+
 function glossaryPage({ theme, account, families, missing }) {
   const item = (x, definition) => `<li><a class="tag" href="${tagHref(x.name)}">${esc(x.name)}</a> <span class="count">${nbRecettes(x.count)}</span>${definition ? `<p class="definition">${esc(definition)}</p>` : ''}</li>`;
   const body = `<section class="glossary">
@@ -605,4 +629,4 @@ function notFound({ theme, account }) {
   return layout({ title: 'Introuvable', theme, account, body: `<section class="form-page center"><h1>Recette introuvable</h1><p><a href="/">Retour aux recettes</a></p></section>` });
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, tagPage, proposeForm, thanks, login, essais, notFound };
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound };
