@@ -1,5 +1,6 @@
 // Fiche imprimée : tenir sur une page A4 (Impression et éditions). Juste avant l'impression, on mesure la
 // fiche avec les règles d'impression et on prend le premier palier (dense-1, dense-2…) qui tient.
+// Livre complet (/livre) : chaque fiche, dès le chargement (l'impression headless n'attend pas beforeprint).
 (function () {
   const PALIERS = 4;
   const MM = 96 / 25.4;
@@ -13,8 +14,8 @@
 
   if (typeof module !== 'undefined') { module.exports = { choisirPalier, PALIERS }; return; }
 
-  const fiche = document.querySelector('body.page-recipe .recipe');
-  if (!fiche) return;
+  const fiches = [...document.querySelectorAll('body.page-recipe .recipe')];
+  if (!fiches.length) return;
   const classes = [...Array(PALIERS)].map((_, i) => `dense-${i + 1}`);
 
   function ajuster() {
@@ -26,10 +27,19 @@
       } catch { /* feuille illisible */ }
     }
     const x = window.scrollX, y = window.scrollY;
+    try {
+      regles.forEach(r => { r.media.mediaText = 'all'; });
+      fiches.forEach(ajusterFiche);
+    } finally {
+      regles.forEach(r => { r.media.mediaText = 'print'; });
+      window.scrollTo(x, y);
+    }
+  }
+
+  function ajusterFiche(fiche) {
     const style = fiche.getAttribute('style');
     let choix;
     try {
-      regles.forEach(r => { r.media.mediaText = 'all'; });
       fiche.style.width = `${LARGEUR}px`;
       fiche.classList.remove('fiche-longue');
       const chercher = () => choisirPalier(n => {
@@ -47,11 +57,12 @@
         choix = chercher();
       }
     } finally {
-      regles.forEach(r => { r.media.mediaText = 'print'; });
       if (style === null) fiche.removeAttribute('style'); else fiche.setAttribute('style', style);
-      window.scrollTo(x, y);
     }
     fiche.classList.toggle('fiche-longue', choix.deborde);
   }
   window.addEventListener('beforeprint', ajuster);
+  if (document.body.classList.contains('page-livre')) {
+    window.addEventListener('load', () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajuster));
+  }
 })();

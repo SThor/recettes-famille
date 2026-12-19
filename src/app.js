@@ -75,8 +75,9 @@ function createApp({
     res.redirect('/connexion');
   });
   app.get('/entrer', (req, res) => {
-    // ?suite= : seulement vers un intercalaire (deploy/intercalaires-pdf.sh imprime la page d'accès, réservée à la famille).
-    const suite = /^\/intercalaires(\/[a-z-]+)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
+    // ?suite= : seulement vers les intercalaires ou le livre (deploy/intercalaires-pdf.sh, deploy/livre-pdf.sh
+    // impriment la page d'accès, réservée à la famille).
+    const suite = /^\/(intercalaires|livre)(\/[a-z-]+)?(\?recto-verso=1)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
     if (FAMILY_PASSWORD && safeEqual(String(req.query.cle || ''), FAMILY_PASSWORD)) return enter(req, res, suite);
     res.redirect('/connexion');
   });
@@ -121,6 +122,21 @@ function createApp({
     const course = COURSES.find(([key]) => slugify(key) === req.params.section);
     if (!course) return res.status(404).send(views.notFound({ theme: req.theme }));
     res.send(views.intercalaires({ sections: [{ key: course[0], label: course[1] }] }));
+  });
+
+  // Livre complet à imprimer (deploy/livre-pdf.sh) : la page d'accès, puis chaque section de l'accueil (son
+  // intercalaire et ses recettes, mise en page d'impression des fiches). /livre/<section> : une seule section,
+  // sans page d'accès. ?recto-verso=1 : pages blanches pour que chaque intercalaire et chaque fiche ouvre une feuille.
+  const livre = (req, res, { acces, sections }) => res.send(views.livre({
+    acces, sections, theme: req.theme, account: req.account, tagInfo: store.tagInfo, rectoVerso: req.query['recto-verso'] === '1',
+  }));
+  app.get('/livre', (req, res) => livre(req, res, { acces: acces(req), sections: store.grouped(() => true) }));
+  app.get('/livre/:section', (req, res) => {
+    const sections = [...COURSES, ['autre', 'Les à-côtés']].map(([key, label]) => ({ key, label }));
+    const section = sections.find(({ key }) => slugify(key) === req.params.section);
+    if (!section) return res.status(404).send(views.notFound({ theme: req.theme }));
+    const groupe = store.grouped(() => true).find(g => g.key === section.key);
+    livre(req, res, { sections: [{ ...section, recipes: groupe ? groupe.recipes : [] }] });
   });
 
   // Accueil, éventuellement filtré sur une étiquette (?tag=…), un régime (?regime=…), une cuisine (?cuisine=…),

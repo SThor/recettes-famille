@@ -1,0 +1,16 @@
+/* Livre complet (/livre, deploy/livre-pdf.sh) : intercalaires (intercalaires.css, pleine page) et fiches
+   (règles d'impression de style.css) dans un même document. Chargé après intercalaires.css : son @page sans
+   marge ne vaut que pour la page nommée « intercalaire », les fiches gardent leurs 11 mm. */
+@page { size: A4; margin: 11mm; }
+@page intercalaire { size: A4; margin: 0; }
+.page-livre .intercalaire { page: intercalaire; }
+.page-livre .page-blanche { display: none; }
+.page-livre .fiche-livre { margin: 10mm auto; }
+
+@media print {
+  .page-livre main { padding: 0; max-width: none; }
+  .page-livre .intercalaire { margin: 0; box-shadow: none; break-before: page; break-after: page; }
+  .page-livre .fiche-livre { margin: 0; break-before: page; }
+  /* Dos blanc (?recto-verso=1) : une page à elle seule */
+  .page-livre .page-blanche { display: block; height: 1px; break-before: page; break-after: page; }
+}

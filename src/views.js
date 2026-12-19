@@ -704,4 +704,25 @@ ${pages}
 </html>`;
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, etiquetteSection, qrSvg };
+// --- Livre complet (deploy/livre-pdf.sh) : intercalaires et fiches, dans la mise en page d'impression ---
+// rectoVerso : une page blanche au dos des intercalaires et des fiches sans fiche d'origine (verso).
+function livre({ acces, sections, theme, account, tagInfo, rectoVerso = false }) {
+  const blanche = rectoVerso ? '<div class="page-blanche" aria-hidden="true"></div>' : '';
+  const intercalaire = (key, contenu) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${contenu}</section>${blanche}`;
+  const fiche = r => `<div class="fiche-livre" data-recette="${esc(r.slug)}">
+<div class="recipe-center">${recipeArticle(r, { back: false, originals: false, tagInfo, stickers: stickersSite })}</div>
+${r.originals.length ? `<section class="print-verso" data-n="${r.originals.length}" aria-hidden="true">${r.originals.map(o => `<img src="/photos/${enc(o)}" alt="">`).join('')}</section>` : ''}
+</div>${r.originals.length ? '' : blanche}`;
+  const body = [
+    ...(acces ? [intercalaire('acces', etiquetteAcces(acces))] : []),
+    ...sections.map(({ key, label, recipes }) => [intercalaire(key, etiquetteSection(label)), ...recipes.map(fiche)].join('\n')),
+  ].join('\n');
+  const head = `<link rel="preload" href="/static/intercalaires/libertine-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/intercalaires/intercalaires.css?v=${ASSET_V}">
+<link rel="stylesheet" href="/static/livre.css?v=${ASSET_V}">
+<style>.intercalaire .nappe { clip-path: ${BORD_NAPPE}; }</style>
+<script src="/static/intercalaires/intercalaires.js?v=${ASSET_V}" defer></script>`;
+  return layout({ title: 'Livre', theme, account, body, head, bodyClass: 'page-recipe page-livre' });
+}
+
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, livre, etiquetteSection, qrSvg };
