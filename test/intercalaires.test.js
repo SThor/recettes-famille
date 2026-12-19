@@ -113,3 +113,61 @@ test.describe('pages', () => {
     assert.match(html, /class="etiquette-section"/);
   });
 });
+
+// Page d'accès au site : QR code vers /entrer?cle=<mot de passe>, l'adresse et le mot de passe en clair.
+// Le mot de passe n'est jamais dans le code : la page le lit à l'exécution (ici celui des tests).
+test.describe('page d\'accès', () => {
+  const { FAMILY } = require('./helpers');
+  const { qrSvg } = require('../src/views');
+  let t, cookie;
+  test.before(async () => {
+    t = await startApp();
+    cookie = (await t.req(`/entrer?cle=${FAMILY}`)).headers.get('set-cookie').split(';')[0];
+  });
+  test.after(async () => { await t.close(); });
+
+  test('réservée à la famille connectée : sans connexion, renvoi vers /connexion, sans le mot de passe', async () => {
+    const res = await t.req('/intercalaires/acces');
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/connexion');
+    assert.ok(!(await res.text()).includes(FAMILY));
+  });
+
+  test('/intercalaires (public) ne contient jamais la page d\'accès', async () => {
+    for (const headers of [{}, { cookie }]) {
+      const html = await (await t.req('/intercalaires', { headers })).text();
+      assert.ok(!html.includes(FAMILY));
+      assert.ok(!html.includes('entrer?cle'));
+      assert.ok(!html.includes('data-section="acces"'));
+    }
+  });
+
+  test('connecté : étiquette carrée avec QR code, adresse et mot de passe', async () => {
+    const res = await t.req('/intercalaires/acces', { headers: { cookie } });
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /<section class="intercalaire" data-section="acces"/);
+    assert.match(html, /class="etiquette-acces"/);
+    const hote = new URL(t.base).host;
+    assert.ok(html.includes(qrSvg(`http://${hote}/entrer?cle=${FAMILY}`)), 'QR code du lien d\'entrée');
+    assert.ok(html.includes(`<span class="adresse">${hote}</span>`));
+    assert.ok(html.includes(`<span class="mot-de-passe">${FAMILY}</span>`));
+  });
+
+  test('QR code : un seul chemin SVG, net (modules entiers, sans image)', () => {
+    const svg = qrSvg('https://exemple.test/entrer?cle=abc');
+    assert.match(svg, /^<svg class="qr" viewBox="0 0 (\d+) \1"[^>]*shape-rendering="crispEdges"/);
+    assert.equal((svg.match(/<path /g) || []).length, 1);
+    assert.ok(!/<image/.test(svg));
+  });
+
+  test('/entrer?suite= : seulement vers un intercalaire du site (pour le script PDF)', async () => {
+    const loc = async suite => (await t.req(`/entrer?cle=${FAMILY}&suite=${encodeURIComponent(suite)}`)).headers.get('location');
+    assert.equal(await loc('/intercalaires/acces'), '/intercalaires/acces');
+    assert.equal(await loc('/intercalaires'), '/intercalaires');
+    for (const ailleurs of ['https://exemple.test/', '//exemple.test/intercalaires', '/admin', '/intercalaires/../admin']) {
+      assert.equal(await loc(ailleurs), '/', ailleurs);
+    }
+    assert.equal((await t.req('/entrer?cle=faux&suite=/intercalaires/acces')).headers.get('location'), '/connexion');
+  });
+});

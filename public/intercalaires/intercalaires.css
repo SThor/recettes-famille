@@ -34,6 +34,20 @@
 .etiquette-section svg.brin { overflow: visible; width: 1.45em; height: .72em; flex: none; margin-top: -.05em; }
 .etiquette-section svg.brin + .nom + svg.brin { transform: scaleX(-1); }
 
+/* Page d'accès au site : étiquette carrée au centre, QR code du lien d'entrée, adresse et mot de passe. */
+.intercalaire .etiquette-acces { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.etiquette-acces { position: relative; width: 120mm; height: 120mm; color: #1f1d1b; }
+.etiquette-acces > svg.forme { position: absolute; left: -1mm; top: -1mm; width: 122mm; height: 122mm; }
+.etiquette-acces .contenu {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: "Libertine Display", "Linux Libertine Display G", Georgia, serif; line-height: 1.1; text-align: center;
+}
+.etiquette-acces .qr { width: 66mm; height: 66mm; margin-bottom: 6mm; }
+.etiquette-acces p { margin: 0; }
+.etiquette-acces .ligne-adresse { font-size: 9.5mm; }
+.etiquette-acces .ligne-mdp { font-size: 6mm; margin-top: 2.5mm; }
+.etiquette-acces .mot-de-passe { font-size: 7mm; }
+
 @media print {
   .page-intercalaires { background: none; }
   .intercalaire { margin: 0; box-shadow: none; }

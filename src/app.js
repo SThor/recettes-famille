@@ -52,9 +52,9 @@ function createApp({
   app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h' }));
 
   // --- Accès famille : mot de passe partagé, ou lien secret /entrer?cle=... ---
-  function enter(req, res) {
+  function enter(req, res, suite = '/') {
     res.cookie('famille', familyToken(), cookieOpts(req));
-    res.redirect('/');
+    res.redirect(suite);
   }
   const rememberName = (req, res, prenom) => res.cookie('prenom', prenom, cookieOpts(req));
   app.get('/connexion', (req, res) => res.send(views.login({ theme: req.theme })));
@@ -75,7 +75,9 @@ function createApp({
     res.redirect('/connexion');
   });
   app.get('/entrer', (req, res) => {
-    if (FAMILY_PASSWORD && safeEqual(String(req.query.cle || ''), FAMILY_PASSWORD)) return enter(req, res);
+    // ?suite= : seulement vers un intercalaire (deploy/intercalaires-pdf.sh imprime la page d'accès, réservée à la famille).
+    const suite = /^\/intercalaires(\/[a-z-]+)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
+    if (FAMILY_PASSWORD && safeEqual(String(req.query.cle || ''), FAMILY_PASSWORD)) return enter(req, res, suite);
     res.redirect('/connexion');
   });
 
@@ -100,7 +102,8 @@ function createApp({
   // Intercalaires du livre à imprimer : rien que des noms de section, donc sans connexion (le script PDF les récupère).
   // /intercalaires : les sections qui ont des recettes ; /intercalaires/<section> : n'importe quelle section.
   app.get('/intercalaires', (req, res) => res.send(views.intercalaires({ sections: store.grouped(() => true) })));
-  app.get('/intercalaires/:section', (req, res) => {
+  app.get('/intercalaires/:section', (req, res, next) => {
+    if (req.params.section === 'acces') return next(); // page d'accès : réservée à la famille, plus bas
     const course = COURSES.find(([key]) => slugify(key) === req.params.section);
     if (!course) return res.status(404).send(views.notFound({ theme: req.theme }));
     res.send(views.intercalaires({ sections: [{ key: course[0], label: course[1] }] }));
@@ -112,6 +115,12 @@ function createApp({
 
   // --- Tout le reste est réservé à la famille ---
   app.use((req, res, next) => (req.isFamily ? next() : res.redirect('/connexion')));
+
+  // Intercalaire d'accès au site : QR code du lien d'entrée, adresse et mot de passe (lu ici, jamais écrit dans le code).
+  app.get('/intercalaires/acces', (req, res) => {
+    const hote = req.get('host');
+    res.send(views.intercalaireAcces({ url: `${req.protocol}://${hote}/entrer?cle=${encodeURIComponent(FAMILY_PASSWORD)}`, hote, motDePasse: FAMILY_PASSWORD }));
+  });
 
   // Accueil, éventuellement filtré sur une étiquette (?tag=…), un régime (?regime=…), une cuisine (?cuisine=…),
   // comparaisons sans casse ni espaces superflus.

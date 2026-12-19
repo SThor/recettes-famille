@@ -658,7 +658,35 @@ function bordCrante(w, h, d = 3.2) {
   return `polygon(${pts.map(([x, y]) => `${+x.toFixed(2)}mm ${+y.toFixed(2)}mm`).join(',')})`;
 }
 const BORD_NAPPE = bordCrante(210 - 22, 297 - 22);
+
+// QR code en SVG (qrcode-generator) : un seul chemin de modules entiers, vectoriel donc net à l'impression.
+function qrSvg(texte) {
+  const qr = require('qrcode-generator')(0, 'M');
+  qr.addData(texte, 'Byte');
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return `<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code vers le site"><path d="${d}" fill="currentColor"/></svg>`;
+}
+// Page d'accès au site : étiquette carrée (même dessin, mêmes coins et liseré que les sections), QR code du
+// lien d'entrée, adresse et mot de passe. Réservée à la famille connectée (src/app.js).
+function etiquetteAcces({ url, hote, motDePasse }) {
+  const c = 120, r = .16 * 46, t = .024 * 46, m = 1; // coins et liseré identiques à ceux des sections
+  return `<div class="etiquette-acces"><svg class="forme" viewBox="${-m} ${-m} ${c + 2 * m} ${c + 2 * m}" aria-hidden="true">
+<path transform="translate(.35 .45)" d="${formeEtiquette(c, c, r)}" fill="#3b2a20" fill-opacity=".3"/><path d="${formeEtiquette(c, c, r)}" fill="#eef3ec"/>
+<path d="${formeEtiquette(c, c, r, t + t / 2)}" fill="none" stroke="currentColor" stroke-width="${+t.toFixed(3)}"/></svg>
+<div class="contenu">${qrSvg(url)}<p class="ligne-adresse"><span class="adresse">${esc(hote)}</span></p>
+<p class="ligne-mdp">mot de passe : <span class="mot-de-passe">${esc(motDePasse)}</span></p></div></div>`;
+}
+function intercalaireAcces(acces) {
+  return pageIntercalaires(`<section class="intercalaire" data-section="acces"><div class="nappe"></div>${etiquetteAcces(acces)}</section>`);
+}
+
 function intercalaires({ sections }) {
+  return pageIntercalaires(sections.map(({ key, label }) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${etiquetteSection(label)}</section>`).join('\n'));
+}
+function pageIntercalaires(pages) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -671,10 +699,10 @@ function intercalaires({ sections }) {
 <style>.intercalaire .nappe { clip-path: ${BORD_NAPPE}; }</style>
 </head>
 <body class="page-intercalaires">
-${sections.map(({ key, label }) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${etiquetteSection(label)}</section>`).join('\n')}
+${pages}
 <script src="/static/intercalaires/intercalaires.js?v=${ASSET_V}"></script>
 </body>
 </html>`;
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, etiquetteSection };
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, intercalaireAcces, etiquetteSection, qrSvg };
