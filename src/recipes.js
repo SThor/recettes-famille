@@ -6,8 +6,10 @@ const { questionsOf, threadsOf } = require('./revue');
 const { GLOSSARY_FILE, parseGlossary } = require('./glossaire');
 
 const PHOTO_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
+// Anciens noms de rubrique encore acceptés dans les .cook.
+const COURSE_ALIASES = { 'apéro': 'apéritif' };
 const COURSES = [
-  ['apéro', 'Apéro'],
+  ['apéritif', 'Apéritifs'],
   ['entrée', 'Entrées'],
   ['soupe', 'Soupes'],
   ['plat', 'Plats'],
@@ -48,7 +50,7 @@ function fromSource(src, file, dir) {
     slug: slugify(base),
     file,
     title: r.meta.title || base,
-    course: String(r.meta.course || '').toLowerCase(),
+    course: (c => COURSE_ALIASES[c] || c)(String(r.meta.course || '').trim().toLowerCase()),
     photo: photo || null,
     originals: asList(r.meta.original),
     tags: asList(r.meta.tags),
@@ -207,7 +209,7 @@ function createStore(dir) {
       const recipes = load().filter(keep);
       const known = COURSES.map(([key, label]) => ({ key, label, recipes: recipes.filter(r => r.course === key) }));
       const others = recipes.filter(r => !COURSES.some(([k]) => k === r.course));
-      if (others.length) known.push({ key: 'autre', label: 'Et aussi', recipes: others });
+      if (others.length) known.push({ key: 'autre', label: 'Les à-côtés', recipes: others });
       return known.filter(g => g.recipes.length);
     },
     // Chemin sûr vers une image du dossier de recettes (photo du plat ou fiche d'origine).
@@ -222,4 +224,4 @@ function createStore(dir) {
   };
 }
 
-module.exports = { normValue, asList, peopleOf, cuisineName, cuisinesOf, cookTimeHint, createStore, fromSource, slugify, PHOTO_EXT, COURSES };
+module.exports = { normValue, asList, peopleOf, cuisineName, cuisinesOf, cookTimeHint, createStore, fromSource, slugify, PHOTO_EXT, COURSES, COURSE_ALIASES };

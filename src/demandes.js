@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { parseTodo, serializeTodo } = require('./todo');
-const { COURSES } = require('./recipes');
+const { COURSES, COURSE_ALIASES } = require('./recipes');
 const { writeAtomic, today } = require('./files');
 
 const TODO_FILE = 'À demander.md';
@@ -29,7 +29,7 @@ function createDemande(base, fields) {
 
 // « Desserts » → « dessert » (clé de course), sinon vide.
 function courseOf(categorie) {
-  const c = String(categorie || '').trim().toLowerCase();
+  const c = (x => COURSE_ALIASES[x] || x)(String(categorie || '').trim().toLowerCase());
   const hit = COURSES.find(([key, label]) => key === c || label.toLowerCase() === c);
   return hit ? hit[0] : '';
 }
