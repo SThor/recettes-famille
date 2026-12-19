@@ -36,7 +36,7 @@ function specimen(theme, label) {
   const part = (id, title, html) => `<div class="specimen-part" data-part="${id}"><h3 class="specimen-label">${title}</h3>${html}</div>`;
   return `<section class="specimen theme-${theme}">
   <h2 class="specimen-title">${label}</h2>
-  ${part('entete', 'En-tête', `<header class="site-header"><a class="brand" href="#">Recettes de la Givellerie</a><a class="header-action" href="#">+ Proposer</a></header>`)}
+  ${part('entete', 'Haut de l\'accueil', `<section class="intro"><a class="propose-action" href="#">+ Proposer</a><h1>Recettes de la Givellerie</h1><p class="accroche">Les recettes de Maman, de Grand-Maman et de la Givellerie étendue.</p></section>`)}
   ${part('boutons', 'Boutons et champs', `<p class="specimen-row"><a class="button" href="#">Bouton</a> <button type="button" class="link-button">Bouton lien</button> <button type="button" class="sidebar-toggle">${icon('sidebar')} Filtres <span class="count">2</span></button></p>
     <input type="search" id="search" placeholder="Chercher une recette…" aria-label="Chercher">
     <nav class="chips"><a class="chip" href="#">Entrées</a><a class="chip" href="#">Plats</a><a class="chip" href="#">Desserts</a></nav>`)}

@@ -31,13 +31,9 @@
   background-size: 5px 5px;
 }
 
-.theme-vichy .site-header { background: var(--surface); border-bottom: 0; padding-bottom: 20px; }
-.theme-vichy .site-header::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
-  background: var(--gingham-small);
-}
-.theme-vichy .brand { font-family: "Caveat", cursive; font-size: 1.7rem; color: var(--accent); }
-.theme-vichy .header-action { background: transparent; border: 1.5px dashed var(--accent); }
+/* Bande de nappe en haut de chaque page (à la place de l'en-tête) */
+body.theme-vichy::before { content: ""; display: block; height: 10px; background: var(--gingham-small); }
+.theme-vichy .propose-action { background: transparent; border: 1.5px dashed var(--accent); }
 
 .theme-vichy .intro { text-align: center; padding-top: 12px; }
 .theme-vichy .intro h1 { font-family: "Caveat", cursive; font-size: 2.6rem; color: var(--wood); margin-bottom: 0; }

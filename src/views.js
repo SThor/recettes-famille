@@ -42,10 +42,6 @@ ${head}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
 </head>
 <body class="theme-${theme} ${bodyClass}">
-<header class="site-header">
-  <a class="brand" href="/">Recettes de la Givellerie</a>
-  <a class="header-action" href="/proposer">+ Proposer</a>
-</header>
 <main>
 ${body}
 </main>
@@ -216,8 +212,9 @@ function home({ account, relecture = '', reviews = [], groups, fits = () => true
 
   const body = `
 <section class="intro">
-  <h1>Le livre de recettes de la famille Givel</h1>
-  <p>Les recettes de Maman, de Grand-Maman et de la Givellerie étendue.</p>
+  <a class="propose-action" href="/proposer">+ Proposer</a>
+  <h1>Recettes de la Givellerie</h1>
+  <p class="accroche">Les recettes de Maman, de Grand-Maman et de la Givellerie étendue.</p>
 </section>
 <button type="button" class="filters-toggle" aria-controls="filtres" aria-expanded="false">Filtres${active.length ? ` <span class="count">${active.length}</span>` : ''}</button>
 ${resultsHead}
@@ -508,6 +505,7 @@ function recipe({ r, theme, account = null, merci = '', error = '', tagInfo }) {
 function proposeForm({ theme, account, error, values = {} }) {
   const body = `
 <section class="form-page">
+  <a class="back" href="/">← Toutes les recettes</a>
   <h1>Proposer une recette</h1>
   <p>Écris-la comme tu veux, même en vrac, ou prends simplement la fiche en photo. Paul s'occupe de la mettre au propre.</p>
   ${error ? `<p class="error">${esc(error)}</p>` : ''}
@@ -551,6 +549,7 @@ function login({ theme, error, prenom = '' }) {
 
 function essais({ theme, account }) {
   const body = `<section class="form-page">
+  <a class="back" href="/">← Toutes les recettes</a>
   <h1>Styles d'essai</h1>
   <p>Choisis un style : il s'applique à tout le site, sur cet appareil.</p>
   <ul class="theme-list">

@@ -23,13 +23,7 @@
 }
 .theme-pastel h1, .theme-pastel h2 { font-weight: 700; color: #5b4a40; }
 
-.theme-pastel .site-header {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 0;
-  box-shadow: 0 1px 0 var(--border);
-}
-.theme-pastel .header-action { background: var(--rose-soft); color: #a8645c; }
+.theme-pastel .propose-action { background: var(--rose-soft); color: #a8645c; }
 
 /* Bandeau d'accueil doux, avec des pois rose et vert */
 .theme-pastel .intro {
