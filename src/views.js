@@ -629,4 +629,52 @@ function notFound({ theme, account }) {
   return layout({ title: 'Introuvable', theme, account, body: `<section class="form-page center"><h1>Recette introuvable</h1><p><a href="/">Retour aux recettes</a></p></section>` });
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound };
+// --- Intercalaires du livre (public/intercalaires/) : une page A4 par section ---
+// Étiquette de la couverture (proportions relevées dans Affinity) : coins arrondis en creux, rayon 16 % de la
+// hauteur ; liseré noir de 2,4 %, en retrait d'autant, concentrique au bord (mêmes centres de coins).
+function formeEtiquette(w, h, r, d = 0) {
+  const p = +(r + d).toFixed(3), a = +Math.sqrt(p * p - d * d).toFixed(3), A = `A${p} ${p} 0 0 0`;
+  const f = x => +x.toFixed(3);
+  return `M${a} ${f(d)}H${f(w - a)}${A} ${f(w - d)} ${a}V${f(h - a)}${A} ${f(w - a)} ${f(h - d)}H${a}${A} ${f(d)} ${f(h - a)}V${a}${A} ${a} ${f(d)}Z`;
+}
+function etiquetteSection(label) {
+  const w = 112, h = 46, r = .16 * h, t = .024 * h, m = 1;
+  return `<div class="etiquette-section"><svg class="forme" viewBox="${-m} ${-m} ${w + 2 * m} ${h + 2 * m}" aria-hidden="true">
+<path transform="translate(.35 .45)" d="${formeEtiquette(w, h, r)}" fill="#3b2a20" fill-opacity=".3"/><path d="${formeEtiquette(w, h, r)}" fill="#eef3ec"/>
+<path d="${formeEtiquette(w, h, r, t + t / 2)}" fill="none" stroke="currentColor" stroke-width="${+t.toFixed(3)}"/></svg>
+<div class="texte"><div class="ligne"><svg class="brin" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"></svg><span class="nom">${esc(label)}</span><svg class="brin" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"></svg></div></div></div>`;
+}
+// Bord cranté (ciseaux à cranter) d'un rectangle de w × h mm : dents de d mm.
+function bordCrante(w, h, d = 3.2) {
+  const pts = [], p = d * .9;
+  const cote = (x0, y0, x1, y1, ox, oy) => {
+    const k = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (2 * d)));
+    for (let i = 0; i < k; i++) {
+      const a = i / k, b = (i + .5) / k;
+      pts.push([x0 + (x1 - x0) * a + ox, y0 + (y1 - y0) * a + oy], [x0 + (x1 - x0) * b, y0 + (y1 - y0) * b]);
+    }
+  };
+  cote(0, 0, w, 0, 0, p); cote(w, 0, w, h, -p, 0); cote(w, h, 0, h, 0, -p); cote(0, h, 0, 0, p, 0);
+  return `polygon(${pts.map(([x, y]) => `${+x.toFixed(2)}mm ${+y.toFixed(2)}mm`).join(',')})`;
+}
+const BORD_NAPPE = bordCrante(210 - 22, 297 - 22);
+function intercalaires({ sections }) {
+  return `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Intercalaires · Recettes de la Givellerie</title>
+<link rel="preload" href="/static/intercalaires/libertine-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/intercalaires/intercalaires.css?v=${ASSET_V}">
+<style>.intercalaire .nappe { clip-path: ${BORD_NAPPE}; }</style>
+</head>
+<body class="page-intercalaires">
+${sections.map(({ key, label }) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${etiquetteSection(label)}</section>`).join('\n')}
+<script src="/static/intercalaires/intercalaires.js?v=${ASSET_V}"></script>
+</body>
+</html>`;
+}
+
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, etiquetteSection };

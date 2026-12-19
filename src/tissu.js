@@ -89,7 +89,20 @@ ${trame}
 module.exports = { motif, expandSequence, tissuSvg };
 
 if (require.main === module) {
-  const fichier = require('node:path').join(__dirname, '..', 'public', 'themes', 'vichy-tissu.svg');
+  const path = require('node:path');
+  const fichier = path.join(__dirname, '..', 'public', 'themes', 'vichy-tissu.svg');
   require('node:fs').writeFileSync(fichier, tissuSvg(motif));
   console.log(`écrit : ${fichier}`);
+  // --png : le même tissu en image, 8 px par fil, pour les intercalaires imprimés. Le filtre de lumière
+  // empêche le navigateur de garder le SVG vectoriel dans un PDF : il le pixellise à ~70 ppi (flou).
+  // Rendu par un Chromium (Edge par défaut, sinon variable CHROME).
+  if (process.argv.includes('--png')) {
+    const png = path.join(__dirname, '..', 'public', 'intercalaires', 'tissu.png');
+    const chrome = process.env.CHROME || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+    const n = expandSequence(motif).length;
+    require('node:child_process').execFileSync(chrome, ['--headless', '--disable-gpu', '--hide-scrollbars',
+      '--force-device-scale-factor=8', `--window-size=${n},${n}`, '--default-background-color=ffffffff',
+      `--screenshot=${png}`, require('node:url').pathToFileURL(fichier).href], { stdio: 'ignore' });
+    console.log(`écrit : ${png}`);
+  }
 }

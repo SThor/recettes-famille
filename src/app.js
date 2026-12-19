@@ -3,7 +3,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { createStore, slugify, normValue, asList, peopleOf, cuisinesOf } = require('./recipes');
+const { createStore, slugify, normValue, asList, peopleOf, cuisinesOf, COURSES } = require('./recipes');
 const views = require('./views');
 const { componentsPage } = require('./composants');
 const { createGit } = require('./git');
@@ -97,6 +97,14 @@ function createApp({
   });
   // Page de test des composants (exemples fictifs) : comme les styles d'essai, sans connexion.
   app.get('/composants', (req, res) => res.send(componentsPage({ account: req.account })));
+  // Intercalaires du livre à imprimer : rien que des noms de section, donc sans connexion (le script PDF les récupère).
+  // /intercalaires : les sections qui ont des recettes ; /intercalaires/<section> : n'importe quelle section.
+  app.get('/intercalaires', (req, res) => res.send(views.intercalaires({ sections: store.grouped(() => true) })));
+  app.get('/intercalaires/:section', (req, res) => {
+    const course = COURSES.find(([key]) => slugify(key) === req.params.section);
+    if (!course) return res.status(404).send(views.notFound({ theme: req.theme }));
+    res.send(views.intercalaires({ sections: [{ key: course[0], label: course[1] }] }));
+  });
 
   // --- Suivi / modération (mot de passe admin, en Basic Auth) ---
   app.use('/admin', adminRouter({ store, git, dataDir: path.dirname(SUBMISSIONS_DIR), adminPassword: ADMIN_PASSWORD, safeEqual }));

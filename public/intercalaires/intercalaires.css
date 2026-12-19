@@ -1,0 +1,45 @@
+/* Intercalaires du livre : une page A4 par section. Nappe vichy (tissu.png, rendu à 8 px par fil de
+   themes/vichy-tissu.svg : node src/tissu.js --png) à bord cranté, dans une marge blanche de 11 mm comme les
+   fiches : l'imprimante ne touche pas aux bords. Au tiers de la hauteur, l'étiquette de la couverture.
+   Linux Libertine Display G : SIL OFL / GPL avec exception pour les polices (libertine-display.woff2, latin). */
+@font-face {
+  font-family: "Libertine Display";
+  src: url(libertine-display.woff2) format("woff2");
+  font-display: block;
+}
+@page { size: A4; margin: 0; }
+
+.page-intercalaires { margin: 0; background: #d9d4cc; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.intercalaire {
+  position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff;
+  margin: 10mm auto; box-shadow: 0 2px 10px rgb(0 0 0 / .2); break-after: page;
+}
+.intercalaire .nappe {
+  position: absolute; inset: 11mm;
+  background: url(tissu.png) -36px -36px / 784px 784px, #fff;
+  /* clip-path : bord cranté, calculé par src/views.js */
+}
+.intercalaire .etiquette-section { position: absolute; left: 50%; top: 33.333%; transform: translate(-50%, -50%); }
+
+/* Étiquette de la couverture : coins arrondis en creux, liseré noir concentrique, nom en Libertine Display. */
+.etiquette-section { position: relative; width: 112mm; height: 46mm; color: #1f1d1b; }
+.etiquette-section > svg.forme { position: absolute; left: -1mm; top: -1mm; width: 114mm; height: 48mm; }
+.etiquette-section .texte {
+  position: absolute; inset: 0; padding: 0 7.36mm; /* le rayon des coins */
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Libertine Display", "Linux Libertine Display G", Georgia, serif; font-size: 17.02mm; line-height: 1;
+}
+.etiquette-section .ligne { display: flex; align-items: center; gap: .12em; flex: none; white-space: nowrap; }
+.etiquette-section .nom { padding-bottom: .06em; }
+.etiquette-section svg.brin { overflow: visible; width: 1.45em; height: .72em; flex: none; margin-top: -.05em; }
+.etiquette-section svg.brin + .nom + svg.brin { transform: scaleX(-1); }
+
+@media print {
+  .page-intercalaires { background: none; }
+  .intercalaire { margin: 0; box-shadow: none; }
+  .intercalaire:last-child { break-after: auto; }
+}
+
+/* /composants : l'étiquette réduite (transform : les mesures des brins se font sur la taille réelle). */
+.specimen-intercalaire { height: 30mm; }
+.specimen-intercalaire .etiquette-section { transform: scale(.6); transform-origin: 0 0; }

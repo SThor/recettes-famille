@@ -4,7 +4,7 @@
 const { fromSource } = require('./recipes');
 const { icon } = require('./icons');
 const stickersDemo = require('./stickers').createStickers({ provisoire: true });
-const { THEMES, REVIEW_ICON, themeAssets, layout, card, option, filterPill, recipeArticle } = require('./views');
+const { THEMES, REVIEW_ICON, ASSET_V, themeAssets, layout, card, option, filterPill, recipeArticle, etiquetteSection } = require('./views');
 
 const SAMPLE = `---
 title: Pounty de démonstration
@@ -70,13 +70,15 @@ function specimen(theme, label) {
     <li><a href="#"><b>Polenta</b></a> <span class="tag-demande">Demande</span> <span class="muted">Desserts · par Paul, 16/10/2026 — Kenza</span></li>
   </ul>`)}
   ${part('stickers', 'Stickers', `<div class="stickers">${['author: Maman', 'author: Maman\nshared by: Catherine', 'shared by: Maman'].map(meta => stickersDemo.html(fromSource(`---\ntitle: T\n${meta}\n---\nx`, 't.cook', null).meta)).join('')}</div>`)}
+  ${part('intercalaire', 'Étiquette d\'intercalaire (même rendu dans tous les thèmes)', `<div class="specimen-intercalaire">${etiquetteSection('Desserts')}</div>`)}
   ${part('recette', 'Recette', recipeArticle(fromSource(SAMPLE, 'demo.cook', null), { back: false, originals: false }))}
 </section>`.replace(/(<a\b[^>]*?) href="[^"#][^"]*"/g, '$1 href="#"');
 }
 
 function componentsPage({ account }) {
   const others = Object.keys(THEMES).filter(k => k !== 'simple').map(themeAssets);
-  const head = others.map(a => `<link rel="stylesheet" href="${a.fonts}">\n<link rel="stylesheet" href="${a.css}">`).join('\n');
+  const head = others.map(a => `<link rel="stylesheet" href="${a.fonts}">\n<link rel="stylesheet" href="${a.css}">`).join('\n')
+    + `\n<link rel="stylesheet" href="/static/intercalaires/intercalaires.css?v=${ASSET_V}">\n<script src="/static/intercalaires/intercalaires.js?v=${ASSET_V}" defer></script>`;
   const body = `<h1>Composants</h1>
 <p class="muted">Chaque composant dans chaque thème, pour vérifier un changement de style d'un coup d'œil.</p>
 <div class="specimens">${Object.entries(THEMES).map(([k, label]) => specimen(k, label)).join('\n')}</div>`;
