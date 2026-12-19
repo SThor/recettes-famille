@@ -17,9 +17,9 @@ test('@page A4 avec des marges égales entre 10 et 12 mm', () => {
   assert.ok(Number(m[1]) >= 10 && Number(m[1]) <= 12);
 });
 
-test('à l\'impression : en-tête, pied du site, colonnes latérales et boutons masqués ; pied de fiche affiché', () => {
+test('à l\'impression : pied du site, colonnes latérales et boutons masqués ; pied de fiche affiché', () => {
   assert.ok(css.indexOf('@media print') > 0);
-  for (const sel of ['.site-header', '.site-footer', '.side', '.back', '.servings button']) {
+  for (const sel of ['.site-footer', '.side', '.back', '.servings button']) {
     assert.ok(print.includes(sel), `${sel} masqué à l'impression`);
   }
   assert.match(print, /\.print-foot\s*\{[^}]*display:\s*flex/);

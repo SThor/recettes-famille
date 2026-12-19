@@ -36,17 +36,13 @@ h2 { font-size: 1.25rem; margin: 1.6em 0 .6em; }
 
 main { padding: 0 16px 48px; max-width: 760px; margin: 0 auto; }
 
-/* En-tête */
-.site-header {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.brand { font-family: var(--font-title); font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; }
-.header-action {
-  font-size: .9rem; font-weight: 600; text-decoration: none;
+/* Haut de l'accueil (pas d'en-tête de site) : titre, accroche, et « + Proposer » en haut à droite */
+.intro { padding-top: 16px; }
+.intro::after { content: ""; display: block; clear: both; }
+.intro h1 { margin-top: 0; }
+.propose-action {
+  float: right; margin: 4px 0 8px 12px;
+  font-size: .9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent);
 }
@@ -54,7 +50,7 @@ main { padding: 0 16px 48px; max-width: 760px; margin: 0 auto; }
 .site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; border-top: 1px solid var(--border); }
 
 /* Accueil */
-.intro p { color: var(--muted); margin-top: 0; }
+.intro .accroche { color: var(--muted); margin-top: 0; }
 #search {
   width: 100%; font: inherit; padding: 12px 14px; margin: 8px 0 12px;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
@@ -228,7 +224,6 @@ form select { display: block; width: 100%; margin-top: 6px; font: inherit; font-
 .verify-box .questions ul { margin: 4px 0 0; padding-left: 18px; }
 
 /* Suivi : en-tête du site non épinglé, barre d'onglets épinglée à sa place */
-.page-dashboard .site-header { position: relative; }
 .admin-head h1 { margin-bottom: 0; }
 .admin-head p { margin: 2px 0 8px; }
 .admin-tabs {
@@ -652,7 +647,6 @@ button.timer.watch.running { background: var(--warn); }
 .specimen { background: var(--bg); color: var(--text); font-family: var(--font); padding: 0 14px 20px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
 .specimen-title { margin-top: .8em; }
 .specimen-label { font: 600 .75rem/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
-.specimen .site-header { position: relative; margin: 0 -14px; } /* relative : contient le décor du thème (bande vichy) */
 .specimen .filters-panel { position: static; max-height: none; transform: none; visibility: visible; box-shadow: none; border-radius: var(--radius); }
 .specimen .cards { grid-template-columns: 1fr; }
 .specimen .course h2 { margin-top: 0; }
@@ -689,7 +683,7 @@ button.timer.watch.running { background: var(--warn); }
 @media print {
   html, body { background: #fff !important; }
   body { font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .site-header, .site-footer, .side, .back, .servings button, .ingredients input,
+  .site-footer, .side, .back, .servings button, .ingredients input,
   .tags, .related, .originals, .timer-tray, .step-photo { display: none !important; }
   body.page-recipe main { padding: 0; max-width: none; }
   body.page-recipe .recipe-layout { display: block; }
