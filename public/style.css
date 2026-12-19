@@ -36,12 +36,13 @@ h2 { font-size: 1.25rem; margin: 1.6em 0 .6em; }
 
 main { padding: 0 16px 48px; max-width: 760px; margin: 0 auto; }
 
-/* Haut de l'accueil (pas d'en-tête de site) : titre, accroche, et « + Proposer » en haut à droite */
-.intro { padding-top: 16px; }
-.intro::after { content: ""; display: block; clear: both; }
+/* Haut de l'accueil (pas d'en-tête de site) : titre, accroche, et « + Proposer » dans le coin haut droit,
+   hors du flux pour ne pas décaler le titre (sur mobile, le titre descend d'une ligne pour lui laisser la place). */
+.intro { position: relative; padding-top: 16px; }
 .intro h1 { margin-top: 0; }
+@media (max-width: 599px) { .intro h1 { margin-top: 32px; } }
 .propose-action {
-  float: right; margin: 4px 0 8px 12px;
+  position: absolute; top: 8px; right: 8px; z-index: 1;
   font-size: .9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent);

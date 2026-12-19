@@ -33,7 +33,9 @@
 
 /* Bande de nappe en haut de chaque page (à la place de l'en-tête) */
 body.theme-vichy::before { content: ""; display: block; height: 10px; background: var(--gingham-small); }
-.theme-vichy .propose-action { background: transparent; border: 1.5px dashed var(--accent); }
+/* Une recette a déjà sa propre bande de nappe en tête : pas de seconde bande au-dessus */
+body.theme-vichy.page-recipe::before { display: none; }
+.theme-vichy .propose-action { background: var(--surface); border: 1.5px dashed var(--accent); box-shadow: var(--shadow); }
 
 .theme-vichy .intro { text-align: center; padding-top: 12px; }
 .theme-vichy .intro h1 { font-family: "Caveat", cursive; font-size: 2.6rem; color: var(--wood); margin-bottom: 0; }
