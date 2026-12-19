@@ -3,6 +3,7 @@
 // sur une seule page ; chaque partie porte data-part pour n'en capturer que ce qui a changé.
 const { fromSource } = require('./recipes');
 const { icon } = require('./icons');
+const stickersDemo = require('./stickers').createStickers({ provisoire: true });
 const { THEMES, REVIEW_ICON, themeAssets, layout, card, option, filterPill, recipeArticle } = require('./views');
 
 const SAMPLE = `---
@@ -68,8 +69,9 @@ function specimen(theme, label) {
     <li><a href="#"><b>Gratin aux épinards</b></a> <span class="muted">par Carole, 15/10/2026 · 2 photos</span></li>
     <li><a href="#"><b>Polenta</b></a> <span class="tag-demande">Demande</span> <span class="muted">Desserts · par Paul, 16/10/2026 — Kenza</span></li>
   </ul>`)}
+  ${part('stickers', 'Stickers', `<div class="stickers">${['author: Maman', 'author: Maman\nshared by: Catherine', 'shared by: Maman'].map(meta => stickersDemo.html(fromSource(`---\ntitle: T\n${meta}\n---\nx`, 't.cook', null).meta)).join('')}</div>`)}
   ${part('recette', 'Recette', recipeArticle(fromSource(SAMPLE, 'demo.cook', null), { back: false, originals: false }))}
-</section>`.replace(/href="[^"#][^"]*"/g, 'href="#"');
+</section>`.replace(/(<a\b[^>]*?) href="[^"#][^"]*"/g, '$1 href="#"');
 }
 
 function componentsPage({ account }) {

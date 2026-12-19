@@ -1,4 +1,5 @@
 const { slugify, peopleOf, normValue, cuisineName, COURSES } = require('./recipes');
+const { createStickers } = require('./stickers');
 // Pied des fiches imprimées (Impression et éditions) : à changer à chaque édition du livre.
 const EDITION = 'v1 · édition Noël 2026';
 const { toSecondsRange, formatMinutes } = require('./durations');
@@ -6,6 +7,9 @@ const { icon } = require('./icons');
 const { REVIEW_STATES, reviewStateOf } = require('./revue');
 // Change à chaque démarrage : force le rechargement des CSS/JS après un déploiement.
 const ASSET_V = Date.now().toString(36);
+
+// Smileys à la place des dessins manquants : en local seulement (STICKERS_PROVISOIRES=1).
+const stickersSite = createStickers({ provisoire: process.env.STICKERS_PROVISOIRES === '1' });
 
 const THEMES = {
   simple: 'Simple',
@@ -315,8 +319,13 @@ function sourceHtml(source) {
   }).join(', ');
 }
 
-function recipeArticle(r, { back = true, originals = true, tagInfo = () => null } = {}) {
+function recipeArticle(r, { back = true, originals = true, tagInfo = () => null, stickers = null } = {}) {
   const m = r.meta;
+  const autocollants = () => stickers?.html(m) || ''; // à chaque appel : identifiants SVG uniques
+  const factClass = k => {
+    const cle = { 'Recette de': 'author', 'Transmise par': 'shared by' }[k];
+    return cle ? ` class="fact-personne${stickers?.complet(m) ? ' fact-sticker' : ''}"` : '';
+  };
   const servings = Number(m.servings) || null;
   // Clé maison « servings unit » (bouchons, cookies, parts…) ; sinon des personnes.
   const unit = servingsUnit(m);
@@ -356,10 +365,12 @@ function recipeArticle(r, { back = true, originals = true, tagInfo = () => null 
 <article class="recipe" ${servings ? `data-servings="${servings}"` : ''}>
   ${back ? `<a class="back" href="/#${esc(r.course || '')}">← Toutes les recettes</a>` : ''}
   ${r.photo ? `<img class="hero" src="/photos/${enc(r.photo)}" alt="${esc(r.title)}">` : ''}
+  ${r.photo && autocollants() ? `<div class="stickers-photo"><div class="stickers stickers-ecran">${autocollants()}</div></div>` : ''}
   <h1>${esc(r.title)}</h1>
+  ${!r.photo && autocollants() ? `<div class="stickers stickers-ecran">${autocollants()}</div>` : ''}
   ${m.description ? `<p class="description">${esc(m.description)}</p>` : ''}
   ${r.tags.length ? `<p class="tags">${icon('tag', 16)}${r.tags.map(t => `<a class="tag" href="/etiquette/${encodeURIComponent(t)}"${tagInfo(t)?.definition ? ` title="${esc(tagInfo(t).definition)}"` : ''}>${esc(t)}</a>`).join('')}</p>` : ''}
-  ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div${k === 'Recette de' || k === 'Transmise par' ? ' class="fact-personne"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+  ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div${factClass(k)}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
   ${relatedHtml(r.related)}
 
   <section class="ingredients">
@@ -378,6 +389,7 @@ function recipeArticle(r, { back = true, originals = true, tagInfo = () => null 
       </label></li>`).join('')}
     </ul>
     ${r.cookware.length ? `<p class="cookware"><strong>Ustensiles :</strong> ${r.cookware.map(esc).join(', ')}</p>` : ''}
+    ${autocollants() ? `<div class="stickers stickers-impression" aria-hidden="true">${autocollants()}</div>` : ''}
   </section>
 
   <section class="steps">
@@ -486,7 +498,7 @@ function recipe({ r, theme, account = null, merci = '', error = '', tagInfo }) {
   </div>`;
   const body = `<div class="recipe-layout">
   ${left}
-  <div class="recipe-center">${recipeArticle(r, { originals: false, tagInfo })}</div>
+  <div class="recipe-center">${recipeArticle(r, { originals: false, tagInfo, stickers: stickersSite })}</div>
   ${right}
   ${r.originals.length ? `<section class="print-verso" data-n="${r.originals.length}" aria-hidden="true">${r.originals.map(o => `<img src="/photos/${enc(o)}" alt="" fetchpriority="low">`).join('')}</section>` : ''}
 </div>`;

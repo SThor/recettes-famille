@@ -32,11 +32,20 @@
       regles.forEach(r => { r.media.mediaText = 'all'; });
       fiche.style.width = `${LARGEUR}px`;
       fiche.classList.remove('fiche-longue');
-      choix = choisirPalier(n => {
+      const chercher = () => choisirPalier(n => {
         fiche.classList.remove(...classes);
         if (n) fiche.classList.add(...classes.slice(0, n)); // les paliers s'ajoutent
         return fiche.getBoundingClientRect().height;
       }, HAUTEUR);
+      // Les stickers ne prennent que la place libre : s'ils obligent à resserrer davantage, on écrit les noms.
+      fiche.classList.add('sans-stickers');
+      const sans = chercher();
+      fiche.classList.remove('sans-stickers');
+      choix = chercher();
+      if (choix.palier > sans.palier || (choix.deborde && !sans.deborde)) {
+        fiche.classList.add('sans-stickers');
+        choix = chercher();
+      }
     } finally {
       regles.forEach(r => { r.media.mediaText = 'print'; });
       if (style === null) fiche.removeAttribute('style'); else fiche.setAttribute('style', style);

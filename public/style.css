@@ -661,6 +661,22 @@ button.timer.watch.running { background: var(--warn); }
 /* Fiche imprimée (Impression et éditions, 2026-11-28) : A4, marges égales ; en haut titre, personnes, temps
    et photo à droite (≈ 7,5 cm) ; dessous ingrédients (≈ 30 %) et étapes ; pied : catégorie et édition.
    Seulement à l'impression : l'écran ne change pas. body.page-recipe passe devant les règles des thèmes. */
+/* Stickers des personnes (src/stickers.js) : à l'écran, en supplément dans un coin de la photo ou près du titre */
+.stickers { display: flex; flex-wrap: wrap; gap: 4px; }
+.sticker { width: 140px; height: 140px; overflow: visible; flex: none; }
+.sticker { color: var(--text); --sticker-papier: var(--c-person-soft); }
+.sticker-papier { fill: var(--sticker-papier); }
+.sticker-pli { fill: color-mix(in srgb, var(--sticker-papier) 45%, #fff); }
+.sticker text { fill: currentColor; font-family: var(--font); font-weight: 600; }
+.sticker .sticker-role { font-weight: 500; fill: var(--muted); }
+.stickers-photo { position: relative; height: 0; z-index: 1; }
+.stickers-photo .stickers { position: absolute; right: 4px; bottom: 10px; justify-content: flex-end; }
+.stickers-photo .sticker-role { fill: #fff; paint-order: stroke; stroke: rgb(40 25 15 / .7); stroke-width: 4px; stroke-linejoin: round; }
+.recipe > .stickers-ecran { float: right; margin: 0 0 4px 8px; }
+.recipe > .stickers-ecran ~ :is(.facts, .related, .ingredients) { clear: both; }
+/* Copie pour l'impression : cachée sans display: none, pour que les dessins soient chargés au moment d'imprimer */
+.stickers-impression { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 480px) { .stickers-ecran .sticker { width: 104px; height: 104px; } }
 .print-foot { display: none; }
 .print-verso { display: none; }
 @page { size: A4; margin: 11mm; }
@@ -715,6 +731,17 @@ button.timer.watch.running { background: var(--warn); }
     font-size: 9pt; color: var(--muted); border-top: .5pt solid var(--border); padding-top: 1.5mm; background: #fff;
   }
   body.page-recipe .ing-note, body.page-recipe .amounts, body.page-recipe .cookware { font-size: max(9pt, .9em); }
+  /* Stickers sous les ingrédients, à la place de « Recette de » / « Transmise par » (impression.js : .sans-stickers
+     remet les noms écrits si la place manque) */
+  body.page-recipe .stickers-ecran { display: none; }
+  body.page-recipe .stickers-photo { display: none; }
+  body.page-recipe .recipe:not(.sans-stickers) .fact-sticker { display: none; }
+  body.page-recipe .recipe.sans-stickers .stickers-impression { display: none; }
+  body.page-recipe .stickers-impression {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+    justify-content: center; gap: 1mm; margin-top: 4mm; break-inside: avoid;
+  }
+  body.page-recipe .stickers-impression .sticker { width: 42mm; height: 42mm; }
   /* Paliers de resserrement, cumulés (public/impression.js) : espacements et photo d'abord, puis le texte */
   body.page-recipe .recipe.dense-1 { grid-template-columns: 30% 1fr 62mm; column-gap: 5mm; }
   body.page-recipe .recipe.dense-1 :is(.ingredients, .steps) { margin-top: 3mm; }

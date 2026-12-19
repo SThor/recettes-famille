@@ -47,7 +47,7 @@ test.describe('Page de test des composants', () => {
 
   test('les liens d\'exemple ne mènent nulle part', () => {
     const body = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
-    const hrefs = [...body.matchAll(/href="([^"]*)"/g)].map(m => m[1]);
+    const hrefs = [...body.matchAll(/<a\b[^>]*? href="([^"]*)"/g)].map(m => m[1]);
     assert.ok(hrefs.length);
     assert.deepEqual([...new Set(hrefs)], ['#']);
   });
