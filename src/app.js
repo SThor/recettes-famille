@@ -99,15 +99,6 @@ function createApp({
   });
   // Page de test des composants (exemples fictifs) : comme les styles d'essai, sans connexion.
   app.get('/composants', (req, res) => res.send(componentsPage({ account: req.account })));
-  // Intercalaires du livre à imprimer : rien que des noms de section, donc sans connexion (le script PDF les récupère).
-  // /intercalaires : les sections qui ont des recettes ; /intercalaires/<section> : n'importe quelle section.
-  app.get('/intercalaires', (req, res) => res.send(views.intercalaires({ sections: store.grouped(() => true) })));
-  app.get('/intercalaires/:section', (req, res, next) => {
-    if (req.params.section === 'acces') return next(); // page d'accès : réservée à la famille, plus bas
-    const course = COURSES.find(([key]) => slugify(key) === req.params.section);
-    if (!course) return res.status(404).send(views.notFound({ theme: req.theme }));
-    res.send(views.intercalaires({ sections: [{ key: course[0], label: course[1] }] }));
-  });
 
   // --- Suivi / modération (mot de passe admin, en Basic Auth) ---
   app.use('/admin', adminRouter({ store, git, dataDir: path.dirname(SUBMISSIONS_DIR), adminPassword: ADMIN_PASSWORD, safeEqual }));
@@ -116,10 +107,20 @@ function createApp({
   // --- Tout le reste est réservé à la famille ---
   app.use((req, res, next) => (req.isFamily ? next() : res.redirect('/connexion')));
 
-  // Intercalaire d'accès au site : QR code du lien d'entrée, adresse et mot de passe (lu ici, jamais écrit dans le code).
-  app.get('/intercalaires/acces', (req, res) => {
+  // Intercalaires du livre à imprimer, réservés à la famille : la page d'accès au site (QR code du lien d'entrée,
+  // adresse et mot de passe, lu ici, jamais écrit dans le code) donne le mot de passe.
+  // /intercalaires : la page d'accès puis les sections qui ont des recettes ; /intercalaires/acces : elle seule ;
+  // /intercalaires/<section> : n'importe quelle section de COURSES.
+  const acces = req => {
     const hote = req.get('host');
-    res.send(views.intercalaireAcces({ url: `${req.protocol}://${hote}/entrer?cle=${encodeURIComponent(FAMILY_PASSWORD)}`, hote, motDePasse: FAMILY_PASSWORD }));
+    return { url: `${req.protocol}://${hote}/entrer?cle=${encodeURIComponent(FAMILY_PASSWORD)}`, hote, motDePasse: FAMILY_PASSWORD };
+  };
+  app.get('/intercalaires', (req, res) => res.send(views.intercalaires({ acces: acces(req), sections: store.grouped(() => true) })));
+  app.get('/intercalaires/acces', (req, res) => res.send(views.intercalaires({ acces: acces(req), sections: [] })));
+  app.get('/intercalaires/:section', (req, res) => {
+    const course = COURSES.find(([key]) => slugify(key) === req.params.section);
+    if (!course) return res.status(404).send(views.notFound({ theme: req.theme }));
+    res.send(views.intercalaires({ sections: [{ key: course[0], label: course[1] }] }));
   });
 
   // Accueil, éventuellement filtré sur une étiquette (?tag=…), un régime (?regime=…), une cuisine (?cuisine=…),

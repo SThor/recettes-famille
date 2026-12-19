@@ -678,12 +678,12 @@ function etiquetteAcces({ url, hote, motDePasse }) {
 <div class="contenu">${qrSvg(url)}<p class="ligne-adresse"><span class="adresse">${esc(hote)}</span></p>
 <p class="ligne-mdp">mot de passe : <span class="mot-de-passe">${esc(motDePasse)}</span></p></div></div>`;
 }
-function intercalaireAcces(acces) {
-  return pageIntercalaires(`<section class="intercalaire" data-section="acces"><div class="nappe"></div>${etiquetteAcces(acces)}</section>`);
-}
-
-function intercalaires({ sections }) {
-  return pageIntercalaires(sections.map(({ key, label }) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${etiquetteSection(label)}</section>`).join('\n'));
+// acces (facultatif) : la page d'accès au site, en tête.
+function intercalaires({ acces, sections }) {
+  return pageIntercalaires([
+    ...(acces ? [`<section class="intercalaire" data-section="acces"><div class="nappe"></div>${etiquetteAcces(acces)}</section>`] : []),
+    ...sections.map(({ key, label }) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${etiquetteSection(label)}</section>`),
+  ].join('\n'));
 }
 function pageIntercalaires(pages) {
   return `<!doctype html>
@@ -704,4 +704,4 @@ ${pages}
 </html>`;
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, intercalaireAcces, etiquetteSection, qrSvg };
+module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, etiquetteSection, qrSvg };

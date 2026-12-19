@@ -73,32 +73,37 @@ test('assets : police Libertine Display (woff2) et tissu en haute résolution', 
 });
 
 test.describe('pages', () => {
-  let t;
-  test.before(async () => { t = await startApp(); });
+  const { FAMILY } = require('./helpers');
+  let t, cookie;
+  const page = async url => t.req(url, { headers: { cookie } });
+  test.before(async () => {
+    t = await startApp();
+    cookie = (await t.req(`/entrer?cle=${FAMILY}`)).headers.get('set-cookie').split(';')[0];
+  });
   test.after(async () => { await t.close(); });
 
-  test('/intercalaires : une page par section qui a des recettes, sans connexion', async () => {
-    const res = await t.req('/intercalaires');
+  test('/intercalaires : la page d\'accès puis une page par section qui a des recettes', async () => {
+    const res = await page('/intercalaires');
     assert.equal(res.status, 200);
     const html = await res.text();
     // Fixtures : un plat et un dessert.
-    assert.deepEqual([...html.matchAll(/<section class="intercalaire" data-section="([^"]+)"/g)].map(m => m[1]), ['plat', 'dessert']);
+    assert.deepEqual([...html.matchAll(/<section class="intercalaire" data-section="([^"]+)"/g)].map(m => m[1]), ['acces', 'plat', 'dessert']);
     assert.match(html, /<span class="nom">Plats<\/span>/);
     assert.match(html, /intercalaires\.css/);
     assert.match(html, /intercalaires\.js/);
-    assert.equal((html.match(/class="nappe"/g) || []).length, 2);
+    assert.equal((html.match(/class="nappe"/g) || []).length, 3);
     assert.equal((html.match(/<svg class="brin"/g) || []).length, 4); // un de chaque côté
   });
 
   test('/intercalaires/:section : chaque section de COURSES, même vide', async () => {
     for (const [key, label] of COURSES) {
-      const res = await t.req(`/intercalaires/${slugify(key)}`);
+      const res = await page(`/intercalaires/${slugify(key)}`);
       assert.equal(res.status, 200, key);
       const html = await res.text();
       assert.equal((html.match(/<section class="intercalaire"/g) || []).length, 1);
       assert.ok(html.includes(`<span class="nom">${label}</span>`), label);
     }
-    assert.equal((await t.req('/intercalaires/inconnue')).status, 404);
+    assert.equal((await page('/intercalaires/inconnue')).status, 404);
   });
 
   test('assets servis', async () => {
@@ -133,13 +138,20 @@ test.describe('page d\'accès', () => {
     assert.ok(!(await res.text()).includes(FAMILY));
   });
 
-  test('/intercalaires (public) ne contient jamais la page d\'accès', async () => {
-    for (const headers of [{}, { cookie }]) {
-      const html = await (await t.req('/intercalaires', { headers })).text();
-      assert.ok(!html.includes(FAMILY));
-      assert.ok(!html.includes('entrer?cle'));
-      assert.ok(!html.includes('data-section="acces"'));
+  test('/intercalaires et chaque section : réservés à la famille, jamais le mot de passe sans connexion', async () => {
+    for (const url of ['/intercalaires', ...COURSES.map(([key]) => `/intercalaires/${slugify(key)}`)]) {
+      const res = await t.req(url);
+      assert.equal(res.status, 302, url);
+      assert.equal(res.headers.get('location'), '/connexion', url);
+      assert.ok(!(await res.text()).includes(FAMILY), url);
     }
+  });
+
+  test('connecté : /intercalaires commence par la page d\'accès (QR code et mot de passe)', async () => {
+    const html = await (await t.req('/intercalaires', { headers: { cookie } })).text();
+    assert.match(html, /<section class="intercalaire" data-section="acces">[\s\S]*data-section="plat"/);
+    assert.ok(html.includes(`<span class="mot-de-passe">${FAMILY}</span>`));
+    assert.ok(html.includes(qrSvg(`http://${new URL(t.base).host}/entrer?cle=${FAMILY}`)));
   });
 
   test('connecté : étiquette carrée avec QR code, adresse et mot de passe', async () => {

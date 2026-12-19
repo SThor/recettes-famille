@@ -52,7 +52,7 @@ Déployer le code = `git push` sur `main` (dépôt public `SThor/recettes-famill
 ```bash
 deploy/deploy.sh          # secours : déploiement manuel du code (--skip-tests ; tests sautés s'ils ont déjà passé sur ce commit)
 deploy/sync-recettes.sh   # recettes, dans les deux sens
-deploy/intercalaires-pdf.sh [section]   # intercalaires du livre en PDF (A4), imprimés par le site via Edge headless
+deploy/intercalaires-pdf.sh [section]   # intercalaires du livre en PDF (A4), imprimés par le site via Edge headless ; demande le mot de passe famille
 ```
 
 Nginx : `~/infra-docs/nginx/recettes-famille` (HTTPS Certbot).
