@@ -88,7 +88,8 @@ function createStickers({ dossier = path.join(__dirname, '..', 'public', 'person
     complet,
     html(meta) {
       const { sources, passeurs } = roles(meta);
-      if (!sources.length) return passeurs.map(n => [n, dessin(n)]).filter(([, d]) => d).map(([n, d]) => stickerSvg({ dedans: `transmise par ${n}`, dessin: d })).join('');
+      // Sans auteur, ou aucun auteur dessiné (José Andrés…) : le sticker de qui l'a transmise.
+      if (!sources.some(n => dessin(n))) return passeurs.map(n => [n, dessin(n)]).filter(([, d]) => d).map(([n, d]) => stickerSvg({ dedans: `transmise par ${n}`, dessin: d })).join('');
       const tetes = sources.map(n => [n, dessin(n)]).filter(([, d]) => d);
       const par = passeurs.length && complet(meta) ? `transmise par ${passeurs.join(' et ')}` : '';
       return tetes.map(([n, d], i) => stickerSvg({ dedans: n, autour: i === 0 ? par : '', dessin: d })).join('');

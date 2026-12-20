@@ -78,9 +78,9 @@ test('un seul rôle : le nom dedans, précédé de « transmise par » si la per
   assert.doesNotMatch(impression(html('author: Maman\nshared by: Maman')), /transmise/); // même personne
 });
 
-test('source sans dessin : les noms restent écrits, rien ne se perd', () => {
+test('source sans dessin : les noms restent écrits, rien ne se perd ; le sticker de qui l\'a transmise', () => {
   const h = html('author: Inconnue\nshared by: Catherine');
-  assert.doesNotMatch(h, /sticker/);
+  assert.match(h, /transmise par Catherine/);
   assert.equal(nb(h, /<div class="fact-personne">/g), 2);
   const deux = html('author: [Maman, Inconnue]\nshared by: Catherine');
   assert.equal(nb(deux, /<div class="fact-personne">/g), 2);
@@ -114,4 +114,11 @@ test('le coin décollé a un léger dégradé', () => {
   const id = /id="(sticker-\d+)-ombre"/.exec(svg)[1];
   assert.match(svg, new RegExp(`<linearGradient id="${id}-pli-degrade"`));
   assert.match(svg, new RegExp(`<path class="sticker-pli"[^>]*/>\\s*<path transform="rotate\\(-45\\)" d="[^"]+" fill="url\\(#${id}-pli-degrade\\)"/>`));
+});
+
+test('auteur sans dessin : le sticker de qui l\'a transmise, et le nom de l\'auteur reste écrit', () => {
+  const meta = { author: 'Inconnue', 'shared by': 'Maman' };
+  assert.match(S.html(meta), /transmise par Maman/);
+  assert.equal(S.complet(meta), false);
+  assert.equal(S.html({ author: 'Inconnue' }), '');
 });

@@ -710,7 +710,7 @@ function livre({ acces, sections, theme, account, tagInfo, rectoVerso = false })
   const blanche = rectoVerso ? '<div class="page-blanche" aria-hidden="true"></div>' : '';
   const intercalaire = (key, contenu) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${contenu}</section>${blanche}`;
   const fiche = r => `<div class="fiche-livre" data-recette="${esc(r.slug)}">
-<div class="recipe-center">${recipeArticle(r, { back: false, originals: false, tagInfo, stickers: stickersSite })}</div>
+<div class="recipe-center">${recipeArticle(r, { back: false, originals: false, tagInfo, stickers: stickersSite }).replaceAll(' loading="lazy"', '')}</div>
 ${r.originals.length ? `<section class="print-verso" data-n="${r.originals.length}" aria-hidden="true">${r.originals.map(o => `<img src="/photos/${enc(o)}" alt="">`).join('')}</section>` : ''}
 </div>${r.originals.length ? '' : blanche}`;
   const body = [

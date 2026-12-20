@@ -77,7 +77,7 @@ function createApp({
   app.get('/entrer', (req, res) => {
     // ?suite= : seulement vers les intercalaires ou le livre (deploy/intercalaires-pdf.sh, deploy/livre-pdf.sh
     // impriment la page d'accès, réservée à la famille).
-    const suite = /^\/(intercalaires|livre)(\/[a-z-]+)?(\?recto-verso=1)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
+    const suite = /^\/(intercalaires|livre)(\/[a-z-]+)?(\?(recto-verso=1|theme=[a-z]+)(&(recto-verso=1|theme=[a-z]+))?)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
     if (FAMILY_PASSWORD && safeEqual(String(req.query.cle || ''), FAMILY_PASSWORD)) return enter(req, res, suite);
     res.redirect('/connexion');
   });
@@ -128,7 +128,7 @@ function createApp({
   // intercalaire et ses recettes, mise en page d'impression des fiches). /livre/<section> : une seule section,
   // sans page d'accès. ?recto-verso=1 : pages blanches pour que chaque intercalaire et chaque fiche ouvre une feuille.
   const livre = (req, res, { acces, sections }) => res.send(views.livre({
-    acces, sections, theme: req.theme, account: req.account, tagInfo: store.tagInfo, rectoVerso: req.query['recto-verso'] === '1',
+    acces, sections, theme: views.THEMES[req.query.theme] ? req.query.theme : req.theme, account: req.account, tagInfo: store.tagInfo, rectoVerso: req.query['recto-verso'] === '1',
   }));
   app.get('/livre', (req, res) => livre(req, res, { acces: acces(req), sections: store.grouped(() => true) }));
   app.get('/livre/:section', (req, res) => {

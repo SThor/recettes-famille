@@ -96,7 +96,21 @@ test.describe('/livre', () => {
 
   test('/entrer?suite= accepte le livre (pour le script PDF), pas ailleurs', async () => {
     const loc = async suite => (await t.req(`/entrer?cle=${FAMILY}&suite=${encodeURIComponent(suite)}`)).headers.get('location');
-    for (const ok of ['/livre', '/livre/dessert', '/livre?recto-verso=1', '/livre/plat?recto-verso=1']) assert.equal(await loc(ok), ok);
+    for (const ok of ['/livre', '/livre/dessert', '/livre?recto-verso=1', '/livre/plat?recto-verso=1', '/livre?theme=vichy', '/livre?recto-verso=1&theme=pastel']) assert.equal(await loc(ok), ok);
     for (const ailleurs of ['/livre/../admin', '/livre?x=//exemple.test', '//livre']) assert.equal(await loc(ailleurs), '/', ailleurs);
+  });
+
+  test('?theme= : le livre s\'imprime dans le style demandé, sans toucher au style choisi sur le site', async () => {
+    const html = await (await t.req('/livre?theme=vichy', { headers: { cookie } })).text();
+    assert.match(html, /<body class="theme-vichy /);
+    assert.match(html, /themes\/vichy\.css/);
+    assert.match(await (await t.req('/livre', { headers: { cookie } })).text(), /<body class="theme-simple /);
+    assert.match(await (await t.req('/livre?theme=inconnu', { headers: { cookie } })).text(), /<body class="theme-simple /);
+  });
+
+  test('aucune image en chargement différé : tout doit être chargé avant l\'impression', async () => {
+    const html = await (await t.req('/livre', { headers: { cookie } })).text();
+    assert.match(html, /<img /);
+    assert.doesNotMatch(html, /loading="lazy"/);
   });
 });
