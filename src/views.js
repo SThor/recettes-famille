@@ -26,7 +26,14 @@ const themeAssets = theme => (theme === 'simple' ? { css: '', fonts: '' } : {
   fonts: `/static/fonts/${theme}.css?v=${ASSET_V}`,
 });
 
+// Guillemets français collés à leur texte par des espaces insécables, hors balises et champs de saisie
+// (le contenu d'un <textarea> repart tel quel dans les fichiers).
+const insecables = html => html.split(/(<textarea\b[\s\S]*?<\/textarea>|<[^>]*>)/i)
+  .map((part, i) => (i % 2 ? part : part.replace(/«[ \u00a0]*/g, '«\u00a0').replace(/[ \u00a0]*»/g, '\u00a0»')))
+  .join('');
+
 function layout({ title, theme, body, bodyClass = '', account = null, head = '', scripts = true }) {
+  body = insecables(body);
   const assets = themeAssets(theme);
   return `<!doctype html>
 <html lang="fr">
@@ -725,4 +732,4 @@ ${r.originals.length ? `<section class="print-verso" data-n="${r.originals.lengt
   return layout({ title: 'Livre', theme, account, body, head, bodyClass: 'page-recipe page-livre' });
 }
 
-module.exports = { EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, livre, etiquetteSection, qrSvg };
+module.exports = { insecables, EDITION, sourceHtml, THEMES, ASSET_V, REVIEW_ICON, esc, enc, themeAssets, layout, card, option, filterPill, recipeArticle, home, recipe, glossaryPage, stickersPage, tagPage, proposeForm, thanks, login, essais, notFound, intercalaires, livre, etiquetteSection, qrSvg };
