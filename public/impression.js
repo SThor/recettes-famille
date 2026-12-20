@@ -12,13 +12,7 @@
     return { palier: paliers, deborde: true };
   }
 
-  // Photo plus haute que le titre et les infos : les ingrédients remontent dans le vide laissé sous les infos,
-  // en gardant leur écart habituel. Sans vide, ils restent alignés sur la préparation.
-  function remontee(basInfos, hautIngredients, ecart) {
-    return Math.max(0, hautIngredients - basInfos - ecart);
-  }
-
-  if (typeof module !== 'undefined') { module.exports = { choisirPalier, PALIERS, remontee }; return; }
+  if (typeof module !== 'undefined') { module.exports = { choisirPalier, PALIERS }; return; }
 
   const fiches = [...document.querySelectorAll('body.page-recipe .recipe')];
   if (!fiches.length) return;
@@ -42,15 +36,6 @@
     }
   }
 
-  function remonter(fiche) {
-    const ingr = fiche.querySelector('.ingredients'), infos = fiche.querySelector('.facts');
-    if (!ingr || !infos) return;
-    ingr.style.setProperty('--remontee', '0px');
-    const ecart = parseFloat(getComputedStyle(ingr).marginTop) || 0;
-    const r = remontee(infos.getBoundingClientRect().bottom, ingr.getBoundingClientRect().top, ecart);
-    ingr.style.setProperty('--remontee', `${r}px`);
-  }
-
   function ajusterFiche(fiche) {
     const style = fiche.getAttribute('style');
     let choix;
@@ -60,7 +45,6 @@
       const chercher = () => choisirPalier(n => {
         fiche.classList.remove(...classes);
         if (n) fiche.classList.add(...classes.slice(0, n)); // les paliers s'ajoutent
-        remonter(fiche);
         return fiche.getBoundingClientRect().height;
       }, HAUTEUR);
       // Les stickers ne prennent que la place libre : s'ils obligent à resserrer davantage, on écrit les noms.

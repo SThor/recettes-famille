@@ -58,21 +58,13 @@ test('à l\'impression, les personnes passent ensemble sur une ligne à part', (
 });
 
 // Tenir sur une page : au moment d'imprimer, public/impression.js resserre la fiche par paliers.
-const { choisirPalier, PALIERS, remontee } = require('../public/impression');
+const { choisirPalier, PALIERS } = require('../public/impression');
 
 test('paliers : le premier qui tient ; sinon le plus serré, signalé comme débordant', () => {
   const hauteurs = [1500, 1200, 1000, 900];
   assert.deepEqual(choisirPalier(n => hauteurs[n], 1600, 3), { palier: 0, deborde: false });
   assert.deepEqual(choisirPalier(n => hauteurs[n], 1010, 3), { palier: 2, deborde: false });
   assert.deepEqual(choisirPalier(n => hauteurs[n], 800, 3), { palier: 3, deborde: true });
-});
-
-test('photo plus haute que les infos : les ingrédients remontent sous les infos, avec leur écart habituel', () => {
-  assert.equal(remontee(300, 500, 20), 180); // 200 px de vide sous les infos, moins l'écart de 20 px
-  assert.equal(remontee(300, 320, 20), 0); // pas de vide : alignés sur la préparation, comme d'habitude
-  assert.equal(remontee(300, 310, 20), 0);
-  assert.match(print, /\.ingredients \{[^}]*margin-top:\s*calc\(6mm - var\(--remontee, 0px\)\)/);
-  assert.match(print, /\.dense-1 :is\(\.ingredients, \.steps\) \{[^}]*\}\s*[^\n]*\.dense-1 \.ingredients \{[^}]*calc\(3mm - var\(--remontee, 0px\)\)/);
 });
 
 test('paliers : chacun a ses règles d\'impression, texte jamais sous 9 pt', () => {
