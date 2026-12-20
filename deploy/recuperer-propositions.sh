@@ -6,6 +6,8 @@
 #     (hors du dépôt git des recettes ; un dossier déjà présent n'est jamais écrasé),
 #  3. range côté serveur les propositions récupérées dans data/importees/ (rien n'est supprimé).
 set -euo pipefail
+# Git Bash ne voit pas toujours Node (installé après coup, ou PATH limité) : on le cherche à sa place habituelle.
+command -v node >/dev/null || export PATH="$PATH:/c/Program Files/nodejs"
 cd "$(dirname "$0")"
 
 SSH="${PROPOSITIONS_SSH:-ssh vps-touco}"

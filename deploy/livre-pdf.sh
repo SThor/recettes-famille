@@ -12,6 +12,8 @@
 # Le livre est réservé à la famille (la page d'accès donne le mot de passe) : le script demande toujours le mot
 # de passe (ou le lit dans FAMILLE_MDP), passe par /entrer?cle=…&suite=… et ne l'écrit nulle part.
 set -euo pipefail
+# Git Bash ne voit pas toujours Node (installé après coup, ou PATH limité) : on le cherche à sa place habituelle.
+command -v node >/dev/null || export PATH="$PATH:/c/Program Files/nodejs"
 
 SITE="${SITE:-https://recettes.touco.top}"
 SECTION="${1:-}"
