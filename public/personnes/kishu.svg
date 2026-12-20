@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="100%" height="100%" viewBox="-25.2 -25.2 1762.4 2261.4" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
-    <g transform="matrix(1,0,0,1,-976.975524,-972.920864)">
+<svg width="100%" height="100%" viewBox="0 0 1763 2262" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-951.775524,-947.720864)">
         <path d="M1342.154,1623.479C1342.154,1785.955 1258.576,2638.809 1853.341,2542.93C2005.641,2518.378 2133.612,2337.296 2150.985,2312.712C2237.543,2190.232 2241.8,2066.419 2248.491,1972.46C2270.167,1973.613 2459.73,1997.261 2440.081,1817.173C2424.376,1673.236 2231.629,1758.984 2224.686,1761.747" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M1883.915,1398.831C1714.406,1304.78 1786.798,1531.177 1639.727,1572.088C1589.312,1586.113 1526.949,1570.687 1469.676,1593.068C1392.146,1623.364 1410.697,1650.803 1337.761,1691.423" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M1908.738,1411.242C2022.976,1413.446 1987.621,1540.514 2032.07,1586.286C2071.75,1627.148 2154.897,1618.987 2182.657,1632.269C2210.821,1645.744 2220.184,1694.728 2235.278,1764.833" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
@@ -28,8 +28,10 @@
         <path d="M2320.966,1984.153C2281.243,2000.393 2322.748,2009.906 2324.938,2009.316C2334.152,2006.835 2338.023,1986.992 2323.376,1986.092" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M2315.272,2021.569C2311.396,2049.071 2328.058,2039.219 2328.915,2038.003C2337.047,2026.46 2320.807,2020.682 2319.277,2020.137" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M2318.526,2061.426C2317.628,2062.089 2307.957,2069.236 2320.131,2075.285C2326.25,2078.325 2335.53,2072.317 2323.444,2062.178" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
-        <path d="M1658.987,1789.207C1604.157,1791.858 1607.168,1897.487 1665.151,1893.592C1707.177,1890.768 1714.808,1786.508 1658.987,1789.207Z" style="stroke:black;stroke-width:50.4px;"/>
-        <path d="M1897.241,1794.151C1858.076,1794.784 1845.712,1904.061 1906.125,1904.51C1943.215,1904.785 1954.198,1793.23 1897.241,1794.151Z" style="stroke:black;stroke-width:50.4px;"/>
+        <g transform="matrix(1,0,0,1,-35.896034,0)">
+            <path d="M1698.77,1800.982C1668.427,1802.012 1671.611,1881.609 1703.446,1880.178C1723.563,1879.274 1730.496,1799.905 1698.77,1800.982Z" style="stroke:black;stroke-width:50.4px;"/>
+        </g>
+        <path d="M1896.001,1804.733C1873.046,1805.893 1869.131,1883.37 1902.741,1883.816C1924.192,1884.101 1930.73,1802.978 1896.001,1804.733Z" style="stroke:black;stroke-width:50.4px;"/>
         <path d="M1752.006,1831.979C1786.474,1815.575 1787.681,1815.579 1810.341,1823.291" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M1806.021,2017.853C1800.032,2031.032 1736.579,2170.666 1803.724,2198.791C1861.826,2223.128 1866.737,2159.119 1867.217,2152.869" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>
         <path d="M1705.934,2321.288C1775.784,2358.93 1861.783,2330.856 1898.391,2298.508C1926.231,2273.908 1958.739,2377.838 1910.128,2405.85C1866.175,2431.178 1748.06,2455.89 1716.617,2331.066" style="fill:rgb(235,235,235);fill-opacity:0;stroke:black;stroke-width:50.4px;"/>

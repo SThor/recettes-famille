@@ -101,3 +101,17 @@ test('Papa et Brice sont la même personne : même dessin', () => {
   assert.ok(P.dessin('Brice'));
   assert.equal(P.dessin('Papa'), P.dessin('Brice'));
 });
+
+test('l\'ombre portée s\'arrête au pli : rien dans le coin décollé', () => {
+  const svg = stickerSvg({ dedans: 'Maman', dessin: '' });
+  const id = /id="(sticker-\d+)-ombre"/.exec(svg)[1];
+  assert.match(svg, new RegExp(`<clipPath id="${id}-avant-pli"><rect transform="rotate\\(-45\\)"`));
+  assert.match(svg, new RegExp(`<circle [^>]*fill="url\\(#${id}-ombre\\)" clip-path="url\\(#${id}-avant-pli\\)"`));
+});
+
+test('le coin décollé a un léger dégradé', () => {
+  const svg = stickerSvg({ dedans: 'Maman', dessin: '' });
+  const id = /id="(sticker-\d+)-ombre"/.exec(svg)[1];
+  assert.match(svg, new RegExp(`<linearGradient id="${id}-pli-degrade"`));
+  assert.match(svg, new RegExp(`<path class="sticker-pli"[^>]*/>\\s*<path transform="rotate\\(-45\\)" d="[^"]+" fill="url\\(#${id}-pli-degrade\\)"/>`));
+});

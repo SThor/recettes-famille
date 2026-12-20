@@ -37,13 +37,16 @@ function stickerSvg({ dedans, autour = '', dessin }) {
   return `<svg class="sticker" viewBox="-125 -125 250 250" role="img" aria-label="${esc([dedans, autour].filter(Boolean).join(', '))}"><defs>
 <radialGradient id="${id}-ombre"><stop offset=".86" stop-color="#3b2a20" stop-opacity=".3"/><stop offset="1" stop-color="#3b2a20" stop-opacity="0"/></radialGradient>
 <linearGradient id="${id}-sous" gradientUnits="userSpaceOnUse" x1="${D}" x2="${D - 22}"><stop offset=".3" stop-color="#3b2a20" stop-opacity=".28"/><stop offset="1" stop-color="#3b2a20" stop-opacity="0"/></linearGradient>
+<linearGradient id="${id}-pli-degrade" gradientUnits="userSpaceOnUse" x1="${D}" x2="${2 * D - R}"><stop offset="0" stop-color="#3b2a20" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+<clipPath id="${id}-avant-pli"><rect transform="rotate(-45)" x="-150" y="-150" width="${150 + D}" height="300"/></clipPath>
 <clipPath id="${id}-forme"><path transform="rotate(-45)" d="M${D} ${-H} A${R} ${R} 0 1 0 ${D} ${H} Z"/></clipPath>
 <path id="${id}-nom" d="M-91 0 A91 91 0 0 0 91 0"/><path id="${id}-role" d="M-106 0 A106 106 0 0 1 106 0"/></defs>
-<circle cx="-1" cy="4" r="105" fill="url(#${id}-ombre)"/>
+<circle cx="-1" cy="4" r="105" fill="url(#${id}-ombre)" clip-path="url(#${id}-avant-pli)"/>
 <g clip-path="url(#${id}-forme)"><circle class="sticker-papier" r="${R}"/>${dessin}
 <text class="sticker-nom" font-size="${corps(dedans, 275)}"><textPath href="#${id}-nom" startOffset="50%" text-anchor="middle">${esc(dedans)}</textPath></text>
 <rect transform="rotate(-45)" x="${D - 22}" y="${-R}" width="22" height="${2 * R}" fill="url(#${id}-sous)"/></g>
 <path class="sticker-pli" transform="rotate(-45)" d="M${D} ${-H} A${R} ${R} 0 0 0 ${D} ${H} Z"/>
+<path transform="rotate(-45)" d="M${D} ${-H} A${R} ${R} 0 0 0 ${D} ${H} Z" fill="url(#${id}-pli-degrade)"/>
 ${autour ? `<g transform="rotate(-30)"><text class="sticker-role" font-size="${corps(autour, 320)}"><textPath href="#${id}-role" startOffset="50%" text-anchor="middle">${esc(autour)}</textPath></text></g>` : ''}</svg>`;
 }
 
