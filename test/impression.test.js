@@ -58,13 +58,22 @@ test('à l\'impression, les personnes passent ensemble sur une ligne à part', (
 });
 
 // Tenir sur une page : au moment d'imprimer, public/impression.js resserre la fiche par paliers.
-const { choisirPalier, PALIERS } = require('../public/impression');
+const { choisirPalier, PALIERS, garderStickers } = require('../public/impression');
 
 test('paliers : le premier qui tient ; sinon le plus serré, signalé comme débordant', () => {
   const hauteurs = [1500, 1200, 1000, 900];
   assert.deepEqual(choisirPalier(n => hauteurs[n], 1600, 3), { palier: 0, deborde: false });
   assert.deepEqual(choisirPalier(n => hauteurs[n], 1010, 3), { palier: 2, deborde: false });
   assert.deepEqual(choisirPalier(n => hauteurs[n], 800, 3), { palier: 3, deborde: true });
+});
+
+test('stickers gardés s\'ils coûtent au plus un cran de resserrage, et jamais une fiche qui déborde', () => {
+  const p = (palier, deborde = false) => ({ palier, deborde });
+  assert.equal(garderStickers(p(0), p(0)), true);
+  assert.equal(garderStickers(p(0), p(1)), true); // gratin aux épinards
+  assert.equal(garderStickers(p(0), p(2)), false);
+  assert.equal(garderStickers(p(3), p(4, true)), false);
+  assert.equal(garderStickers(p(4, true), p(4, true)), true);
 });
 
 test('paliers : chacun a ses règles d\'impression, texte jamais sous 9 pt', () => {

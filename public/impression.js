@@ -12,7 +12,12 @@
     return { palier: paliers, deborde: true };
   }
 
-  if (typeof module !== 'undefined') { module.exports = { choisirPalier, PALIERS }; return; }
+  // Stickers gardés s'ils coûtent au plus un cran de resserrage (sans faire déborder la fiche) ; sinon, noms écrits.
+  function garderStickers(sans, avec) {
+    return avec.palier <= sans.palier + 1 && (!avec.deborde || sans.deborde);
+  }
+
+  if (typeof module !== 'undefined') { module.exports = { choisirPalier, PALIERS, garderStickers }; return; }
 
   const fiches = [...document.querySelectorAll('body.page-recipe .recipe')];
   if (!fiches.length) return;
@@ -47,12 +52,12 @@
         if (n) fiche.classList.add(...classes.slice(0, n)); // les paliers s'ajoutent
         return fiche.getBoundingClientRect().height;
       }, HAUTEUR);
-      // Les stickers ne prennent que la place libre : s'ils obligent à resserrer davantage, on écrit les noms.
+      // Les stickers ne prennent que la place libre, à un cran de resserrage près ; au-delà, on écrit les noms.
       fiche.classList.add('sans-stickers');
       const sans = chercher();
       fiche.classList.remove('sans-stickers');
       choix = chercher();
-      if (choix.palier > sans.palier || (choix.deborde && !sans.deborde)) {
+      if (!garderStickers(sans, choix)) {
         fiche.classList.add('sans-stickers');
         choix = chercher();
       }

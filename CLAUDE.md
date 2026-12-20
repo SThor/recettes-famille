@@ -4,7 +4,7 @@ Web app Node/Express du livre de recettes (voir README.md).
 
 ## Règles de dev
 - **Tests d'abord** : pour toute nouvelle fonctionnalité ou correction, écrire d'abord le(s) test(s) qui échouent (`test/*.test.js`, `node:test`), les lancer pour constater l'échec, puis coder jusqu'à ce qu'ils passent. Pas de fonctionnalité sans test.
-- `npm test` doit passer avant tout commit ; GitHub Actions relance les tests à chaque push sur `main` et ne déploie que s'ils passent (`deploy/deploy.sh` = secours manuel, même règle).
+- `npm test` doit passer avant tout commit : le hook `.githooks/pre-commit` (activé par `npm install`) les lance et n'affiche que les échecs. **Ne pas lancer la suite complète à la main avant de committer** : committer et ne lire la sortie que si le hook refuse. Seule exception : lancer le(s) nouveau(x) test(s) pour constater l'échec (tests d'abord). GitHub Actions relance les tests à chaque push sur `main` et ne déploie que s'ils passent (`deploy/deploy.sh` = secours manuel, même règle).
 - Tests d'intégration : `test/helpers.js` (`startApp()`) démarre l'app sur un port libre avec un dépôt git de recettes jetable copié depuis `test/fixtures/recettes/`.
 - Ne jamais perdre de données : écritures atomiques + commit git pour les recettes ; les propositions sont déplacées (`traitees/`, `archivees/`), jamais supprimées.
 - Les recettes ne se déploient pas avec le code : synchro git via `deploy/sync-recettes.sh` (depuis Git Bash sur le PC).

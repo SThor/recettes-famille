@@ -1,0 +1,10 @@
+#!/bin/sh
+# Avant chaque commit : tous les tests. Silencieux s'ils passent ; sinon, seulement les tests en échec.
+# (Activé par « npm install », qui règle core.hooksPath sur .githooks ; contournement : git commit --no-verify.)
+log="$(mktemp)"
+if npm test >"$log" 2>&1; then rm -f "$log"; exit 0; fi
+echo "✗ Tests en échec, commit annulé :"
+grep -E "^# (pass|fail) " "$log"
+grep -E "^ *not ok|^ +(error|expected|actual|location):" "$log" | grep -v "subtest failed\|subtestsFailed" | head -40
+rm -f "$log"
+exit 1
