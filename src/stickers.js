@@ -47,9 +47,13 @@ function stickerSvg({ dedans, autour = '', dessin }) {
 ${autour ? `<g transform="rotate(-30)"><text class="sticker-role" font-size="${corps(autour, 320)}"><textPath href="#${id}-role" startOffset="50%" text-anchor="middle">${esc(autour)}</textPath></text></g>` : ''}</svg>`;
 }
 
+// Plusieurs noms pour une même personne : le dessin est rangé sous un seul nom
+const MEMES_PERSONNES = { papa: 'brice' };
+
 function createStickers({ dossier = path.join(__dirname, '..', 'public', 'personnes'), provisoire = false } = {}) {
   function dessin(nom) {
-    const slug = /[\\/]/.test(nom) ? '' : slugify(String(nom)); // ni chemin, ni sortie du dossier
+    const brut = /[\\/]/.test(nom) ? '' : slugify(String(nom)); // ni chemin, ni sortie du dossier
+    const slug = MEMES_PERSONNES[brut] || brut;
     for (const f of [...(slug ? [`${slug}.svg`, `${slug}.png`] : []), ...(provisoire ? ['_provisoire.svg'] : [])]) {
       try {
         const fichier = path.join(dossier, f);

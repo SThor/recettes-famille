@@ -95,3 +95,9 @@ test('styles : pas de doublon à l’impression, noms remplacés par les sticker
   assert.match(print, /\.recipe:not\(\.sans-stickers\) \.fact-sticker\s*\{\s*display:\s*none/);
   assert.match(print, /\.sans-stickers \.stickers-impression\s*\{\s*display:\s*none/);
 });
+
+test('Papa et Brice sont la même personne : même dessin', () => {
+  const P = createStickers();
+  assert.ok(P.dessin('Brice'));
+  assert.equal(P.dessin('Papa'), P.dessin('Brice'));
+});

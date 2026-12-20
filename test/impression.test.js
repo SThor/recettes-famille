@@ -37,7 +37,7 @@ test.describe('page recette', () => {
   test.after(async () => { await t.close(); });
 
   test('« Recette de » et « Transmise par » repérables pour être côte à côte', async () => {
-    fs.writeFileSync(path.join(t.recipesDir, 'Duo.cook'), '---\ntitle: Duo\nauthor: Papa\nsource: un livre\nshared by: Catherine\n---\n\nCuire.\n');
+    fs.writeFileSync(path.join(t.recipesDir, 'Duo.cook'), '---\ntitle: Duo\nauthor: Andrea\nsource: un livre\nshared by: Catherine\n---\n\nCuire.\n');
     const html = await (await t.req('/recette/duo', { headers: { cookie } })).text();
     assert.match(html, /<div class="fact-personne"><dt>Recette de<\/dt>/);
     assert.match(html, /<div class="fact-personne"><dt>Transmise par<\/dt>/);
