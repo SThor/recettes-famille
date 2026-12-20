@@ -709,7 +709,7 @@ button.timer.watch.running { background: var(--warn); }
   body.page-recipe .facts > .fact-personne { order: 1; }
   body.page-recipe .facts dt { font-size: 9pt; }
   body.page-recipe .facts dd { font-size: 10pt; }
-  body.page-recipe .ingredients { grid-area: ingr; margin-top: 6mm; }
+  body.page-recipe .ingredients { grid-area: ingr; margin-top: calc(6mm - var(--remontee, 0px)); } /* impression.js */
   body.page-recipe .steps { grid-area: etapes; margin-top: 6mm; }
   body.page-recipe .ingredients h2, body.page-recipe .steps h2 { font-size: 14pt; margin: 0 0 2mm; }
   body.page-recipe .ingredients .section-head { margin: 0 0 2mm; align-items: baseline; }
@@ -746,6 +746,7 @@ button.timer.watch.running { background: var(--warn); }
   /* Paliers de resserrement, cumulés (public/impression.js) : espacements et photo d'abord, puis le texte */
   body.page-recipe .recipe.dense-1 { grid-template-columns: 30% 1fr 62mm; column-gap: 5mm; }
   body.page-recipe .recipe.dense-1 :is(.ingredients, .steps) { margin-top: 3mm; }
+  body.page-recipe .recipe.dense-1 .ingredients { margin-top: calc(3mm - var(--remontee, 0px)); }
   body.page-recipe .recipe.dense-1 .step { margin: 0 0 1.5mm; }
   body.page-recipe .recipe.dense-1 .step-section { margin: 2.5mm 0 1.5mm; }
   body.page-recipe .recipe.dense-1 .note { margin: 2mm 0; padding: 1.5mm 3mm; font-size: 12pt; line-height: 1.3; }
