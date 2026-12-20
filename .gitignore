@@ -5,3 +5,6 @@ data/
 /recettes/
 .vscode/
 docs/
+# PDF sortis par deploy/*-pdf.sh : la page d'accès contient le mot de passe famille, jamais dans le dépôt
+/*.pdf
+/apercu-impression/

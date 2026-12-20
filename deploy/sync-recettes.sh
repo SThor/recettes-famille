@@ -4,6 +4,7 @@
 #  2. récupère celles faites sur le site (admin, vérifications, recettes publiées) et rejoue les tiennes par-dessus,
 #  3. renvoie le tout au serveur, qui met à jour son dossier aussitôt.
 # En cas de conflit (même ligne modifiée des deux côtés), git s'arrête sans rien écraser.
+# Si des fichiers ont disparu du vault, il les liste et demande avant d'enregistrer leur suppression.
 set -euo pipefail
 
 DIR="${RECIPES_DIR:-/c/Users/Paul/obsidian/main/Projets/Livre de recettes pour Maman/Recettes}"
@@ -11,6 +12,24 @@ DIR="${RECIPES_DIR:-/c/Users/Paul/obsidian/main/Projets/Livre de recettes pour M
 cd "$DIR"
 
 git add -A
+# Fichiers disparus du vault (effacés à la main, déplacés hors du dossier…) : on demande avant d'enregistrer
+# la suppression, sinon elle partirait sur le site sans qu'on la voie. Un fichier renommé n'est pas concerné.
+SUPPRIMES="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=D)"
+if [ -n "$SUPPRIMES" ]; then
+  echo "⚠ Ces fichiers ont disparu du vault :"
+  printf '%s\n' "$SUPPRIMES" | sed 's/^/    /'
+  read -rp "Confirmer leur suppression [o], les restaurer [r], ou tout arrêter [Entrée] ? " REP || REP=""
+  case "$REP" in
+    o|O) ;;
+    r|R)
+      printf '%s\n' "$SUPPRIMES" | while IFS= read -r F; do git restore -q --staged --worktree --source=HEAD -- "$F"; done
+      echo "→ Fichiers restaurés" ;;
+    *)
+      git reset -q
+      echo "Rien n'est commité ni envoyé. Restaure-les avec « git restore <fichier> » dans $DIR, ou relance et réponds o."
+      exit 1 ;;
+  esac
+fi
 if ! git diff --cached --quiet; then
   git commit -q -m "Obsidian : $(date '+%Y-%m-%d %H:%M')"
   echo "→ Modifs du vault commitées"

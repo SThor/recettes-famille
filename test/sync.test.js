@@ -67,3 +67,35 @@ test('conflit : s\'arrête sans rien écraser', { skip: !BASH && 'bash introuvab
   git(vault, 'rebase', '--abort');
   assert.match(read(vault, 'Pounty.cook'), /servings: 9/);
 });
+
+// Fichiers disparus du vault : la synchro les montre et demande avant d'enregistrer la suppression.
+const syncRep = reponse => spawnSync(BASH, [SCRIPT], { env: { ...process.env, RECIPES_DIR: vault }, encoding: 'utf8', input: reponse });
+
+test('fichier disparu, sans confirmation : rien n\'est commité ni envoyé', { skip: !BASH && 'bash introuvable' }, () => {
+  const before = git(vault, 'rev-parse', 'HEAD');
+  fs.rmSync(path.join(vault, 'Pounty.cook'));
+  const r = syncRep('\n');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout, /Pounty\.cook/);
+  assert.equal(git(vault, 'rev-parse', 'HEAD'), before);
+  assert.ok(fs.existsSync(path.join(server, 'Pounty.cook')));
+});
+
+test('fichier disparu, « r » : restauré dans le vault, la synchro continue', { skip: !BASH && 'bash introuvable' }, () => {
+  fs.rmSync(path.join(vault, 'Pounty.cook'));
+  fs.rmSync(path.join(vault, 'Galette sèche.cook'));
+  fs.rmSync(path.join(vault, 'Originaux', 'galette.jpg'));
+  write(vault, 'Nouvelle.cook', '---\ntitle: Nouvelle\n---\n');
+  const r = syncRep('r\n');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const dir of [vault, server]) {
+    for (const f of ['Pounty.cook', 'Galette sèche.cook', 'Originaux/galette.jpg', 'Nouvelle.cook']) assert.ok(fs.existsSync(path.join(dir, f)), dir + ' ' + f);
+  }
+});
+
+test('fichier disparu, « o » : la suppression est confirmée et envoyée', { skip: !BASH && 'bash introuvable' }, () => {
+  fs.rmSync(path.join(vault, 'Pounty.cook'));
+  const r = syncRep('o\n');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!fs.existsSync(path.join(server, 'Pounty.cook')));
+});
