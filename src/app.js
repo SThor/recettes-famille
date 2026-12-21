@@ -77,7 +77,7 @@ function createApp({
   app.get('/entrer', (req, res) => {
     // ?suite= : seulement vers les intercalaires ou le livre (deploy/intercalaires-pdf.sh, deploy/livre-pdf.sh
     // impriment la page d'accès, réservée à la famille).
-    const suite = /^\/(intercalaires|livre)(\/[a-z-]+)?(\?(recto-verso=1|theme=[a-z]+)(&(recto-verso=1|theme=[a-z]+))?)?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
+    const suite = /^\/(intercalaires|livre)(\/[a-z-]+)?(\?(recto-verso=1|theme=[a-z]+|contenu=[a-z]+)(&(recto-verso=1|theme=[a-z]+|contenu=[a-z]+)){0,2})?$/.test(String(req.query.suite || '')) ? req.query.suite : '/';
     if (FAMILY_PASSWORD && safeEqual(String(req.query.cle || ''), FAMILY_PASSWORD)) return enter(req, res, suite);
     res.redirect('/connexion');
   });
@@ -127,8 +127,11 @@ function createApp({
   // Livre complet à imprimer (deploy/livre-pdf.sh) : la page d'accès, puis chaque section de l'accueil (son
   // intercalaire et ses recettes, mise en page d'impression des fiches). /livre/<section> : une seule section,
   // sans page d'accès. ?recto-verso=1 : pages blanches pour que chaque intercalaire et chaque fiche ouvre une feuille.
+  // ?contenu=intercalaires ou ?contenu=fiches : l'une des deux parts seulement (intercalaires sur papier épais),
+  // dans le même ordre ; la page d'accès va avec les intercalaires.
+  const contenuLivre = req => (['intercalaires', 'fiches'].includes(req.query.contenu) ? req.query.contenu : '');
   const livre = (req, res, { acces, sections }) => res.send(views.livre({
-    acces, sections, theme: views.THEMES[req.query.theme] ? req.query.theme : req.theme, account: req.account, tagInfo: store.tagInfo, rectoVerso: req.query['recto-verso'] === '1',
+    acces: contenuLivre(req) === 'fiches' ? null : acces, sections, contenu: contenuLivre(req), theme: views.THEMES[req.query.theme] ? req.query.theme : req.theme, account: req.account, tagInfo: store.tagInfo, rectoVerso: req.query['recto-verso'] === '1',
   }));
   app.get('/livre', (req, res) => livre(req, res, { acces: acces(req), sections: store.grouped(() => true) }));
   app.get('/livre/:section', (req, res) => {

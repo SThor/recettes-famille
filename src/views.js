@@ -712,8 +712,9 @@ ${pages}
 }
 
 // --- Livre complet (deploy/livre-pdf.sh) : intercalaires et fiches, dans la mise en page d'impression ---
+// contenu : 'intercalaires' ou 'fiches' pour n'en garder qu'une part (sinon les deux).
 // rectoVerso : une page blanche au dos des intercalaires et des fiches sans fiche d'origine (verso).
-function livre({ acces, sections, theme, account, tagInfo, rectoVerso = false }) {
+function livre({ acces, sections, theme, account, tagInfo, rectoVerso = false, contenu = '' }) {
   const blanche = rectoVerso ? '<div class="page-blanche" aria-hidden="true"></div>' : '';
   const intercalaire = (key, contenu) => `<section class="intercalaire" data-section="${esc(key)}"><div class="nappe"></div>${contenu}</section>${blanche}`;
   const fiche = r => `<div class="fiche-livre" data-recette="${esc(r.slug)}">
@@ -722,7 +723,10 @@ ${r.originals.length ? `<section class="print-verso" data-n="${r.originals.lengt
 </div>${r.originals.length ? '' : blanche}`;
   const body = [
     ...(acces ? [intercalaire('acces', etiquetteAcces(acces))] : []),
-    ...sections.map(({ key, label, recipes }) => [intercalaire(key, etiquetteSection(label)), ...recipes.map(fiche)].join('\n')),
+    ...sections.map(({ key, label, recipes }) => [
+      ...(contenu === 'fiches' ? [] : [intercalaire(key, etiquetteSection(label))]),
+      ...(contenu === 'intercalaires' ? [] : recipes.map(fiche)),
+    ].join('\n')),
   ].join('\n');
   const head = `<link rel="preload" href="/static/intercalaires/libertine-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/intercalaires/intercalaires.css?v=${ASSET_V}">

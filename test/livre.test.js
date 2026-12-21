@@ -94,9 +94,23 @@ test.describe('/livre', () => {
     assert.deepEqual(pages(await (await page('/livre/plat?recto-verso=1')).text()), ['§plat', 'blanche', 'pounty', 'blanche']);
   });
 
+  // Intercalaires sur papier épais (retour d'Alexia) : deux PDF, les intercalaires d'un côté, les fiches de l'autre,
+  // dans le même ordre que le livre complet pour les intercaler à la main.
+  test('?contenu=intercalaires / ?contenu=fiches : le livre en deux parts', async () => {
+    assert.deepEqual(pages(await (await page('/livre?contenu=intercalaires')).text()), ['§acces', '§plat', '§dessert']);
+    const fiches = await (await page('/livre?contenu=fiches')).text();
+    assert.deepEqual(pages(fiches), ['pounty', 'galette-seche']);
+    assert.ok(!fiches.includes(FAMILY), 'pas de mot de passe sans page d\'accès');
+    assert.deepEqual(pages(await (await page('/livre/plat?contenu=fiches')).text()), ['pounty']);
+    assert.deepEqual(pages(await (await page('/livre/plat?contenu=intercalaires')).text()), ['§plat']);
+    assert.deepEqual(pages(await (await page('/livre?contenu=fiches&recto-verso=1')).text()), ['pounty', 'blanche', 'galette-seche']);
+    assert.deepEqual(pages(await (await page('/livre?contenu=autre')).text()), pages(await (await page('/livre')).text()));
+  });
+
   test('/entrer?suite= accepte le livre (pour le script PDF), pas ailleurs', async () => {
     const loc = async suite => (await t.req(`/entrer?cle=${FAMILY}&suite=${encodeURIComponent(suite)}`)).headers.get('location');
-    for (const ok of ['/livre', '/livre/dessert', '/livre?recto-verso=1', '/livre/plat?recto-verso=1', '/livre?theme=vichy', '/livre?recto-verso=1&theme=pastel']) assert.equal(await loc(ok), ok);
+    for (const ok of ['/livre', '/livre/dessert', '/livre?recto-verso=1', '/livre/plat?recto-verso=1', '/livre?theme=vichy', '/livre?recto-verso=1&theme=pastel',
+      '/livre?theme=vichy&contenu=fiches', '/livre?theme=vichy&recto-verso=1&contenu=intercalaires']) assert.equal(await loc(ok), ok);
     for (const ailleurs of ['/livre/../admin', '/livre?x=//exemple.test', '//livre']) assert.equal(await loc(ailleurs), '/', ailleurs);
   });
 
